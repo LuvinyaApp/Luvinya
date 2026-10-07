@@ -19,14 +19,16 @@ MVP'de AI özelliği YOK. Tüm yorumlar kural bazlı + şablon seçimi.
 
 ## 2. Roller ve Sınırlar
 
-1.  **AI Agent:**
+1.  **AI Agent + Winterus20 (Frontend):**
     - Sadece `mobile/` ve `docs/` altında çalışır.
     - `backend/` altına kod yazmaz, sadece okuyup Swagger'a göre tüketir.
+    - Dal prefix'i: `ai/flutter-...` veya `mobile/...`
     - Her PR'da neyi, neden yaptığını Türkçe özetler.
-2.  **Backend Dev (İnsan):**
+2.  **yalnizkodlamaci (Backend Dev, İnsan):**
     - Sadece `backend/` ve `docs/api-contract.md` günceller.
     - Endpoint değiştirirse aynı PR'da `docs/api-contract.md` + Swagger'ı günceller.
-    - Flutter koduna dokunmaz.
+    - Dal prefix'i: `backend/...`
+    - Flutter koduna (`mobile/`) dokunmaz.
 
 ## 3. Yorum Satırı Standardı (Zorunlu)
 
@@ -133,8 +135,8 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
 - Kişi başına dal YOK (`ahmet`, `mehmet` gibi uzun yaşayan dallar yasak).
   Sebep: diverge olur, conflict büyür, PR takibi ölür.
 - Dal formatı: `<alan>/<kısa-iş>` — 1 iş = 1 dal = 1 PR, iş bitince dal silinir.
-  - AI (Flutter): `ai/flutter-<kısa-iş>` örn: `ai/flutter-home-ui`, `ai/flutter-burc-detay`
-  - İnsan (Backend C#): `backend/<kısa-iş>` örn: `backend/auth-login`, `backend/horoscope-daily`
+  - AI + Winterus20 (Frontend): `ai/flutter-<kısa-iş>` örn: `ai/flutter-home-ui`, `ai/flutter-burc-detay`
+  - yalnizkodlamaci (Backend C#): `backend/<kısa-iş>` örn: `backend/auth-login`, `backend/horoscope-daily`
   - Ortak doküman: `docs/api-contract-v1-horoscope` (iki taraf da dokunacaksa kısa ömürlü)
 - İsim yazmaya gerek yok, git author'dan zaten belli. İstersen sona ekleyebilirsin:
   `backend/auth-login-ahmet` ama zorunlu değil.
