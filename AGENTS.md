@@ -1,0 +1,158 @@
+# AGENTS.md - Luvinya Projesi Çalışma Kuralları
+
+> Bu dosya hem AI agent (Flutter) hem insan geliştirici (Backend) için tek kaynaktır.
+> Değişiklik yapmadan önce bu dosyayı oku.
+
+## 1. Proje Özeti
+
+**Luvinya:** Kadın kullanıcılara yönelik spiritüel / wellness Android uygulaması.
+Modüller: Burç, Astroloji, Yin-Yang Enerji Dengesi, I Ching, Yoga.
+
+- `mobile/` -> Flutter (Dart) -> AI agent yazar
+- `backend/` -> C# ASP.NET Core 8 Web API (EF Core + PostgreSQL) -> Arkadaşın elle yazar (AI dokunmaz)
+- `docs/api-contract.md` -> İki tarafın sözleşmesi (tek doğruluk kaynağı)
+
+Backend stack kilitli: .NET 8 LTS, ASP.NET Core Web API, EF Core, PostgreSQL, JWT Bearer, Swashbuckle Swagger.
+DB değişirse (SQL Server) `docs/api-contract.md` etkilenmez, sadece connection string değişir.
+
+MVP'de AI özelliği YOK. Tüm yorumlar kural bazlı + şablon seçimi.
+
+## 2. Roller ve Sınırlar
+
+1.  **AI Agent:**
+    - Sadece `mobile/` ve `docs/` altında çalışır.
+    - `backend/` altına kod yazmaz, sadece okuyup Swagger'a göre tüketir.
+    - Her PR'da neyi, neden yaptığını Türkçe özetler.
+2.  **Backend Dev (İnsan):**
+    - Sadece `backend/` ve `docs/api-contract.md` günceller.
+    - Endpoint değiştirirse aynı PR'da `docs/api-contract.md` + Swagger'ı günceller.
+    - Flutter koduna dokunmaz.
+
+## 3. Yorum Satırı Standardı (Zorunlu)
+
+Arkadaşın kodu anlaması için Flutter tarafında yorumlar bol ve Türkçe olacak.
+
+### 3.1 Dosya başlığı (her .dart dosyasında ilk 5 satır)
+
+```dart
+// Dosya: lib/features/horoscope/horoscope_service.dart
+// Amaç: Backend'den günlük burç çeker ve cache'ler.
+// Backend bağı: GET /api/horoscope/daily?sign=aslan (bkz docs/api-contract.md)
+// Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.
+```
+
+### 3.2 Fonksiyon dokümantasyonu (her public fonksiyon)
+
+```dart
+/// Günlük burcu getirir.
+///
+/// [sign] küçük harf İngilizce burç adı: aslan, boga...
+/// Başarılıysa [Horoscope] döner, 404'te null döner.
+/// Backend hatası 500 ise exception fırlatır, UI'da snackbar gösterilir.
+Future<Horoscope?> fetchDaily(String sign) async { ... }
+```
+
+### 3.3 Karmaşık mantıkta NEDEN yorumu
+
+```dart
+// NEDEN: Yin skoru 0-100 arası normalize ediliyor çünkü backend 0-10 gönderiyor,
+// UI grafiği 0-100 bekliyor. Backend değişirse burası da güncellenmeli.
+final yin100 = (rawYin * 10).clamp(0, 100);
+```
+
+### 3.4 Backend bekleyen noktalar
+
+```dart
+// TODO(BACKEND): /api/energy/today response'unda `yin` alanı yok, eklenince burayı aç.
+```
+
+Kurallar:
+- `///` -> public API dokümantasyonu (İngilizce veya Türkçe, tutarlı ol).
+- `// NEDEN:` -> iş kuralı açıklaması, zorunlu.
+- `// TODO(BACKEND):` -> backend'e soru / bekleyen iş.
+- `// TODO(AI):` -> AI'nın sonraki adımı.
+- Büyülü sayı yasak: `* 10`, `substring(0,3)` gibi şeylerin üstünde NEDEN yazacak.
+
+## 4. API Sözleşmesi Kuralları
+
+1.  Tek kaynak: `docs/api-contract.md` + Swagger. Kod değil, doküman haklıdır.
+2.  Base URL debug: `http://10.0.2.2:5000/api` (Android emulator localhost).
+3.  Response zarfı standart olacak:
+
+```json
+{
+  "success": true,
+  "data": { },
+  "message": null
+}
+```
+
+4.  Hata kodları: 400 validation, 401 unauthorized, 404 bulunamadı, 500 sunucu.
+5.  Breaking change yasak: Alan silme / isim değiştirme ancak `docs/api-contract.md` versiyon artırımı (v1 -> v2) ile.
+6.  Tarih formatı: `YYYY-MM-DD`, saat: ISO8601 UTC.
+7.  Burç isimleri: İngilizce küçük harf: `aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius, capricorn, aquarius, pisces`.
+
+Minimum endpoint listesi (MVP):
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/horoscope/daily?sign=leo`
+- `GET /api/energy/today?userId=xxx`
+- `POST /api/iching/cast`
+- `GET /api/yoga/list?mood=yorgun`
+
+## 5. Flutter Kod Kuralları (AI için)
+
+- State: Riverpod. Yeni state dosyası `*_provider.dart` olacak.
+- Network: Dio tek instance `lib/core/network/dio_client.dart`.
+- Model: `json_serializable` yoksa elle `fromJson/toJson` + üstünde `// Backend DTO: HoroscopeDto v1` yorumu.
+- Dosya isimleri snake_case, class'lar PascalCase.
+- Her feature klasörü: `data/`, `domain/`, `presentation/` ayrımı.
+  - `lib/features/horoscope/data/`
+  - `lib/features/horoscope/presentation/`
+- Magic string yasak: `/api/...` path'leri `lib/core/constants/api_paths.dart` içinde.
+- Her yeni servis için `test/` altında basit unit test iskeleti.
+
+## 6. Backend Standardı (C# - Arkadaşın için Yardım)
+
+AI, backend'i anlamak için şuna ihtiyaç duyar:
+
+1.  `backend/README.md` içinde tek komut: `dotnet run --project src/Luvinya.Api`
+    Port sabit: `5000` (Flutter emulator `http://10.0.2.2:5000/api` bekler).
+2.  Swagger URL'i her PR'da yazılacak: `http://localhost:5000/swagger`.
+    Paket: Swashbuckle.AspNetCore, XML comments açık olacak (`<GenerateDocumentationFile>true</GenerateDocumentationFile>`).
+3.  Örnek DTO'lar `docs/api-contract.md` içinde C# record + JSON örneğiyle olacak, sadece tablo değil.
+4.  Auth: JWT Bearer. Flutter `Authorization: Bearer <token>` gönderir. Token yoksa 401.
+    Hash: BCrypt. Refresh token MVP'de yok, access 7 gün.
+5.  CORS + Android emulator erişimi açık olacak. `appsettings.Development.json` portu değiştirmeyecek.
+6.  C# yorum standardı: her Controller action üstünde `/// <summary>` + `/// <response code="200">` olacak,
+    örnek response Swagger'da görünecek. Karmaşık hesap (burç, enerji skoru) üstünde `// NEDEN:` Türkçe açıklama.
+
+## 7. Git Workflow
+
+- `main` korumalı, direkt push yok.
+- AI: `ai/flutter-<kısa-iş>` dalı açar. İnsan: `backend/<kısa-iş>`.
+- PR şablonu:
+  - Ne değişti?
+  - API contract değişti mi? (evet/hayır)
+  - Test nasıl yapılır? (komut + ekran)
+  - TODO(BACKEND) / TODO(AI) kaldı mı?
+- Merge öncesi: `flutter analyze` temiz olmalı, backend `swagger` açılmalı.
+
+## 8. Definition of Done (MVP ekran için)
+
+- [ ] API contract'ta endpoint tanımlı
+- [ ] Flutter ekranı + loading + error + empty state var
+- [ ] Yorum satırları 3. bölüme uygun
+- [ ] Manuel test adımları PR'da yazılı
+- [ ] TODO'lar etiketli, sahipsiz TODO yok
+
+## 9. Yasaklar
+
+- AI `backend/` kodunu değiştirmez.
+- İnsan `mobile/` kodunu değiştirmez (okuyabilir).
+- `docs/api-contract.md` güncellenmeden endpoint değişikliği yapılmaz.
+- Yorumsuz public fonksiyon merge edilmez.
+- Türkçe kullanıcı metinleri koda gömülmez, `lib/l10n` veya `constants/strings.dart` kullanılır (ileride çoklu dil için).
+
+---
+Son güncelleme: 2026-10-07 - Backend kilitlendi: C# .NET 8 + EF Core + PostgreSQL. Roller: Flutter=AI, Backend=İnsan.
