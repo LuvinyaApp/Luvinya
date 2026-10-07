@@ -113,6 +113,11 @@ Minimum endpoint listesi (MVP):
   - `lib/features/horoscope/presentation/`
 - Magic string yasak: `/api/...` path'leri `lib/core/constants/api_paths.dart` içinde.
 - Her yeni servis için `test/` altında basit unit test iskeleti.
+- Veri kuralı (zorunlu): Gerçek içerik `mobile/` içinde gömülü OLMAZ.
+  - Burç yorumu, enerji skoru, I Ching metni, yoga listesi sadece backend'den gelir.
+  - Flutter'da fallback / demo veri production kodunda yasak. Cache (Hive) sadece backend cevabının kopyası olur.
+  - Mock sadece `test/` + `lib/core/mocks/` altında, dosya adı `*.mock.dart` ve başında `// MOCK: sadece test, production'da kullanılmaz` yazar.
+  - Boş / hata ekranında uydurma burç yazılmaz, `Tekrar dene` + `Önbellekteki son veri` gösterilir.
 
 ## 6. Backend Standardı (C# - Arkadaşın için Yardım)
 
