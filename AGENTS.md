@@ -172,5 +172,27 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
 - Yorumsuz public fonksiyon merge edilmez.
 - Türkçe kullanıcı metinleri koda gömülmez, `lib/l10n` veya `constants/strings.dart` kullanılır (ileride çoklu dil için).
 
+## 10. Güvenlik Yasakları (Frontend - AI uyar)
+
+APK decompile edilir. Gizli hiçbir şey `mobile/` içine konmaz.
+
+AI (Flutter) bunları YAPMAZ:
+1.  `jwtSecret`, `apiKey`, DB connection string, SMTP şifresi Dart koduna gömülmez.
+    Gerekliyse `--dart-define` ile build-time alınır, repoya commitlenmez.
+2.  Token `SharedPreferences` / Hive plain değil, `flutter_secure_storage` içinde tutulur.
+    Key adı: `jwt`. Log'a token basılmaz (`log(token)` yasak).
+3.  Auth URL debug hariç `https` olur. `http://10.0.2.2` sadece emulator debug'da.
+4.  Yetki kararı UI'da verilmez. Butonu gizlemek güvenlik değildir.
+    Backend 401/403 dönerse Flutter login'e atar, bypass denemez.
+5.  Başkasının `userId` ile istek atılmaz. Sadece login'den gelen kendi `userId` kullanılır.
+6.  Release build: `flutter build apk --obfuscate --split-debug-info=...` önerilir.
+    Stacktrace için symbol dosyası saklanır, repoya konmaz.
+7.  Hata mesajlarında backend detayı kullanıcıya gösterilmez.
+    `500: Npgsql...` yerine `Bir hata oldu, tekrar dene` gösterilir, detay `debugPrint` ile loglanır.
+
+Backend'den beklenen (yalnizkodlamaci):
+- JWT secret `appsettings.json`da değil, user-secrets / env'de. BCrypt hash, 401'de bilgi sızdırmaz (user var/yok belli edilmez).
+- Rate limit login'de, CORS sadece gerekli origin, validation tüm inputlarda.
+
 ---
 Son güncelleme: 2026-10-07 - Backend kilitlendi: C# .NET 8 + EF Core + PostgreSQL. Roller: Flutter=AI, Backend=İnsan.
