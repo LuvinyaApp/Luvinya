@@ -144,6 +144,15 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
   - Test nasıl yapılır? (komut + ekran)
   - TODO(BACKEND) / TODO(AI) kaldı mı?
 - Merge öncesi: `flutter analyze` temiz olmalı, backend `swagger` açılmalı.
+- Sync kuralı (dal yaşarken, en iyisi bu):
+  - `main` ilerlediyse dalını güncel tut, PR öncesi mutlaka sync et:
+  - `git fetch origin` -> `git checkout <dalın>` -> `git merge origin/main`
+  - Conflict varsa dalında çöz, `main`'e asla direkt push yok.
+  - Günde 1 sync yeterli, PR açmadan önce 1 sync şart.
+- Dal silme kuralı:
+  - PR `main`'e merge olunca dal silinir (GitHub'da Delete branch).
+  - Silmek kod silmez, history PR'da kalır.
+  - Yeni işe her zaman güncel `main`'den yeni dal: `git checkout main` -> `git pull` -> `git checkout -b <yeni-dal>`.
 
 ## 8. Definition of Done (MVP ekran için)
 
