@@ -130,7 +130,14 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
 ## 7. Git Workflow
 
 - `main` korumalı, direkt push yok.
-- AI: `ai/flutter-<kısa-iş>` dalı açar. İnsan: `backend/<kısa-iş>`.
+- Kişi başına dal YOK (`ahmet`, `mehmet` gibi uzun yaşayan dallar yasak).
+  Sebep: diverge olur, conflict büyür, PR takibi ölür.
+- Dal formatı: `<alan>/<kısa-iş>` — 1 iş = 1 dal = 1 PR, iş bitince dal silinir.
+  - AI (Flutter): `ai/flutter-<kısa-iş>` örn: `ai/flutter-home-ui`, `ai/flutter-burc-detay`
+  - İnsan (Backend C#): `backend/<kısa-iş>` örn: `backend/auth-login`, `backend/horoscope-daily`
+  - Ortak doküman: `docs/api-contract-v1-horoscope` (iki taraf da dokunacaksa kısa ömürlü)
+- İsim yazmaya gerek yok, git author'dan zaten belli. İstersen sona ekleyebilirsin:
+  `backend/auth-login-ahmet` ama zorunlu değil.
 - PR şablonu:
   - Ne değişti?
   - API contract değişti mi? (evet/hayır)
