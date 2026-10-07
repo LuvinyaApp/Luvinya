@@ -1,7 +1,7 @@
 # Backend - Luvinya API (C#)
 
 Sahip: @yalnizkodlamaci
-Stack: .NET 8 LTS, ASP.NET Core Web API, EF Core, PostgreSQL, JWT, Swashbuckle.
+Stack: .NET 8 LTS, ASP.NET Core Web API, JSON dosya DB, JWT, Swashbuckle.
 
 ## Çalıştırma (sabit)
 

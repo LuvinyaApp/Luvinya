@@ -1,7 +1,7 @@
 # Luvinya API Contract v1 (MVP)
 
 > Tek doğruluk kaynağı. Kod değil bu dosya haklıdır.
-> Backend: C# ASP.NET Core 8 + EF Core + PostgreSQL
+> Backend: C# ASP.NET Core 8 + JSON dosya DB
 > Mobil: Flutter (Dart) -> Dio ile tüketir.
 > Değişiklikte bu dosyayı + Swagger'ı aynı PR'da güncelle.
 
@@ -228,7 +228,13 @@ backend/
     Controllers/IchingController.cs
     Controllers/YogaController.cs
     Dtos/...              // bu dosyadaki record'lar birebir
-    Data/AppDbContext.cs  // EF Core + Npgsql
+    Data/
+      AppDbContext.cs  // YOK - JSON dosya DB kullanılıyor
+      users.json       // kullanıcılar (id, name, email, hash, birth*)
+      horoscopes.json  // 12 burç x yorum şablonları
+      iching.json      // 64 hexagram
+      yoga.json        // video listesi
+    Services/JsonDb.cs // dosya oku/yaz, lock'lu, atomic write (temp + move)
   README.md               // tek komut: dotnet run --project src/Luvinya.Api
 ```
 

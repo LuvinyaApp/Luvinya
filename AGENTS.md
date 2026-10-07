@@ -9,11 +9,11 @@
 Modüller: Burç, Astroloji, Yin-Yang Enerji Dengesi, I Ching, Yoga.
 
 - `mobile/` -> Flutter (Dart) -> AI agent yazar
-- `backend/` -> C# ASP.NET Core 8 Web API (EF Core + PostgreSQL) -> Arkadaşın elle yazar (AI dokunmaz)
+- `backend/` -> C# ASP.NET Core 8 Web API (JSON dosya DB) -> Arkadaşın elle yazar (AI dokunmaz)
 - `docs/api-contract.md` -> İki tarafın sözleşmesi (tek doğruluk kaynağı)
 
-Backend stack kilitli: .NET 8 LTS, ASP.NET Core Web API, EF Core, PostgreSQL, JWT Bearer, Swashbuckle Swagger.
-DB değişirse (SQL Server) `docs/api-contract.md` etkilenmez, sadece connection string değişir.
+Backend stack kilitli: .NET 8 LTS, ASP.NET Core Web API, JSON dosya DB (`backend/src/Luvinya.Api/Data/*.json`), JWT Bearer, Swashbuckle Swagger.
+Not: PostgreSQL yok. Kullanıcılar da JSON'da. Büyüyünce DB'ye göç edilecek.
 
 MVP'de AI özelliği YOK. Tüm yorumlar kural bazlı + şablon seçimi.
 
