@@ -163,6 +163,20 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
   - Silmek kod silmez, history PR'da kalır.
   - Yeni işe her zaman güncel `main`'den yeni dal: `git checkout main` -> `git pull` -> `git checkout -b <yeni-dal>`.
 
+### 7.1 Mobil Derleme ve CI/CD Standardı (GitHub Actions)
+
+- **Telefonda Yerel Derleme Yasak:** Termux / mobil cihaz üzerinde yerel olarak Android SDK, Gradle ve APK derlemesi denenmez (aşırı RAM/CPU tüketimi, OOM killer ve cihaz ısınması nedeniyle).
+- **Otomatik Bulut Derlemesi:** Mobil APK derlemeleri sadece **GitHub Actions** (`.github/workflows/build-apk.yml`) üzerinden yürütülür.
+- **Tetiklenme:** `main`, `ai/**` ve `mobile/**` dallarına her push/PR yapıldığında GitHub sunucuları otomatik olarak APK derler ve artifact olarak saklar.
+- **Telefonda Test Akışı:**
+  1. Kod yazılır ve dala pushlanır (`git push`).
+  2. GitHub Actions APK'yı 2-3 dakikada derler.
+  3. Termux'tan tek komutla indirilir ve kurulur:
+     ```bash
+     ./scripts/get-apk.sh
+     ```
+     (APK otomatik olarak telefonun `İndirilenler` (`/storage/emulated/0/Download`) klasörüne indirilir ve `termux-open` ile yükleyici açılır.)
+
 ## 8. Definition of Done (MVP ekran için)
 
 - [ ] API contract'ta endpoint tanımlı
@@ -174,6 +188,7 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
 ## 9. Yasaklar
 
 - **KESİNLİKLE YASAK:** Biz (AI + Winterus20) sadece mobil frontend tarafına dokunuruz. `backend/` içine kod yazılmaz veya değiştirilmez.
+- Telefonda (Termux yerelinde) Gradle/Android APK derlemesi denenmesi yasaktır; tüm APK derlemeleri GitHub Actions CI üzerinden alınır.
 - AI `backend/` kodunu değiştirmez.
 - İnsan `mobile/` kodunu değiştirmez (okuyabilir).
 - `docs/api-contract.md` güncellenmeden endpoint değişikliği yapılmaz.
