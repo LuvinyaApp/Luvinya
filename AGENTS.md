@@ -19,9 +19,11 @@ MVP'de AI özelliği YOK. Tüm yorumlar kural bazlı + şablon seçimi.
 
 ## 2. Roller ve Sınırlar
 
+> **KATI KURAL:** Biz (AI Agent + Winterus20) **SADECE FRONTEND (`mobile/`)** tarafına dokunacağız. `backend/` dizinine kesinlikle hiçbir kod yazılmaz veya müdahale edilmez. Backend tamamen arkadaşına (`yalnizkodlamaci`) aittir.
+
 1.  **AI Agent + Winterus20 (Frontend):**
-    - Sadece `mobile/` ve `docs/` altında çalışır.
-    - `backend/` altına kod yazmaz, sadece okuyup Swagger'a göre tüketir.
+    - Sadece frontend (`mobile/`) ve arayüz sözleşmesi takibi için `docs/` altında çalışır.
+    - `backend/` altına kesinlikle kod yazmaz, sadece okuyup Swagger / sözleşmeye göre tüketir.
     - Dal prefix'i: `ai/flutter-...` veya `mobile/...`
     - Her PR'da neyi, neden yaptığını Türkçe özetler.
 2.  **yalnizkodlamaci (Backend Dev, İnsan):**
@@ -171,6 +173,7 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
 
 ## 9. Yasaklar
 
+- **KESİNLİKLE YASAK:** Biz (AI + Winterus20) sadece mobil frontend tarafına dokunuruz. `backend/` içine kod yazılmaz veya değiştirilmez.
 - AI `backend/` kodunu değiştirmez.
 - İnsan `mobile/` kodunu değiştirmez (okuyabilir).
 - `docs/api-contract.md` güncellenmeden endpoint değişikliği yapılmaz.
