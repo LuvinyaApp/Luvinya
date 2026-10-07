@@ -1,20 +1,20 @@
 # Aktif Üzerinde Çalışılan Görev (In Progress)
 
-## 🎯 Mevcut Sprint: Çekirdek Altyapı & Paket Kurulumu Hazırlığı (Faz 1)
+## 🎯 Mevcut Sprint: Minimalist Auth & Onboarding Doğrulama ve CI/CD (Faz 1)
 
 - **Sorumlu:** AI Agent (Frontend Lead) & Winterus20
+- **Dal:** `ai/flutter-auth-feature`
 - **Başlangıç:** 2026-10-07
-- **Durum:** Hazırlık / Sırada
+- **Durum:** Kodlama Tamamlandı / CI Doğrulaması Bekleniyor
 
-### 📋 Aktif Adımlar
-- [ ] `mobile/pubspec.yaml` içine temel paketlerin eklenmesi (`flutter_riverpod`, `dio`, `flutter_secure_storage`, `hive_flutter`, `intl`, `google_fonts`).
-- [ ] `lib/core/` temel dizinlerinin oluşturulması (`constants`, `network`, `storage`, `theme`, `utils`).
-- [ ] `dio_client.dart` ve `auth_interceptor.dart` yazımı.
-- [ ] `AppColors` ve Luvinya tema tanımlarının kodlanması.
+### 📋 Tamamlanan Adımlar
+- [x] `mobile/pubspec.yaml` içine temel paketlerin eklenmesi (`flutter_riverpod`, `dio`, `flutter_secure_storage`, `intl`, `google_fonts`).
+- [x] `lib/core/` temel mimarisinin kurulması (`AppColors`, `AppTypography`, `AppTheme`, `ApiPaths`, `DioClient`, `SecureStorageService`).
+- [x] `lib/features/auth/` dikey diliminin kodlanması (`RegisterRequestDto`, `LoginRequestDto`, `AuthResponseDto`, `UserSession`, `AuthRemoteDatasource`, `AuthRepositoryImpl`, `AuthController`).
+- [x] Warm Ceramic & Sage Zen minimalist ekranlarının kodlanması (`WelcomeScreen`, `LoginScreen`, `RegisterScreen`, `AuthGate`).
+- [x] DTO unit testlerinin yazılması (`test/auth_dto_test.dart`) ve `main.dart` entegrasyonu.
 
----
-
-### ✅ Son Tamamlanan (Bugün):
-- [x] Living Memory Bank (`brain/`) mimarisi tam olarak kuruldu.
-- [x] `context/`, `tasks/`, `decisions/`, `research/`, `scratchpad/` alanları dolduruldu.
-- [x] `AGENTS.md` hafıza protokolü ile güncellendi.
+### ⏭️ Kalan Adımlar
+- [ ] `./scripts/verify-brain.sh` çalıştırma.
+- [ ] Git commit & push (`ai/flutter-auth-feature`).
+- [ ] GitHub Actions APK derlemesi doğrulaması.

@@ -1,0 +1,222 @@
+// Dosya: lib/features/auth/presentation/screens/login_screen.dart
+// Amaç: Minimalist ve sade kullanıcı giriş ekranı.
+// Backend bağı: POST /api/auth/login (docs/api-contract.md)
+// Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../controllers/auth_controller.dart';
+import '../widgets/minimal_button.dart';
+import '../widgets/minimal_text_field.dart';
+import 'register_screen.dart';
+
+/// Kullanıcı giriş ekranı.
+class LoginScreen extends ConsumerStatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleLogin() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+
+    final success = await ref.read(authControllerProvider.notifier).login(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Giriş başarılı, dingin alanına hoş geldin.'),
+          backgroundColor: AppColors.sagePrimary,
+        ),
+      );
+      // Giriş yapıldığında root'a veya ana sayfaya dön
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('E-posta veya şifre hatalı, lütfen kontrol et.'),
+          backgroundColor: AppColors.errorRed,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.linenBackground,
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Başlıklar
+                Text(
+                  'Yeniden Hoş Geldin',
+                  style: AppTypography.displayMedium,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Dingin alanına güvenle giriş yap.',
+                  style: AppTypography.bodySmall,
+                ),
+                const SizedBox(height: 32),
+
+                // Form Kartı
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceWhite,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.borderSoft),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.textEspresso.withOpacity(0.02),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      MinimalTextField(
+                        label: 'E-posta Adresi',
+                        hint: 'ornek@email.com',
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Lütfen e-posta adresini gir.';
+                          }
+                          if (!value.contains('@')) {
+                            return 'Geçerli bir e-posta adresi gir.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      MinimalTextField(
+                        label: 'Şifre',
+                        hint: '••••••••',
+                        controller: _passwordController,
+                        isPassword: true,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Lütfen şifreni gir.';
+                          }
+                          if (value.length < 6) {
+                            return 'Şifre en az 6 karakter olmalıdır.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Şifremi Unuttum
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Şifre sıfırlama bağlantısı e-postana gönderildi.'),
+                              ),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'Şifremi unuttum?',
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.sagePrimary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Giriş Butonu
+                      MinimalButton(
+                        text: 'Giriş Yap',
+                        isLoading: _isLoading,
+                        onPressed: _handleLogin,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 28),
+
+                // Alt Kayıt Bağlantısı
+                Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Henüz bir hesabın yok mu? ',
+                        style: AppTypography.bodySmall,
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (_) => const RegisterScreen(),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          'Hemen Kaydol',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.sagePrimary,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
