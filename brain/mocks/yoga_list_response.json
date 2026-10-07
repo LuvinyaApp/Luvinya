@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "y1",
+      "title": "10 dk Dinlendirici Yin Yoga",
+      "durationMin": 10,
+      "level": "baslangic",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      "mood": "yorgun"
+    },
+    {
+      "id": "y2",
+      "title": "15 dk Kalp Açıcı & Topraklanma Akışı",
+      "durationMin": 15,
+      "level": "orta",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+      "mood": "stresli"
+    },
+    {
+      "id": "y3",
+      "title": "20 dk Canlandırıcı Güneş Akışı",
+      "durationMin": 20,
+      "level": "orta",
+      "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+      "mood": "enerjik"
+    }
+  ],
+  "message": null
+}

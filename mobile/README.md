@@ -3,8 +3,17 @@
 Sahip: @Winterus20 + AI Agent
 Stack: Flutter (Android), Dart, Riverpod, Dio, Hive, go_router.
 
-## Çalıştırma (ileride)
+## Çalıştırma ve Test
 
+### Telefonda Geliştirme (Termux / CI/CD)
+1. Değişiklikler pushlandığında GitHub Actions otomatik olarak APK derler (`build-apk.yml`).
+2. Derlenen APK'yı telefona tek komutla indirip kurmak için:
+   ```bash
+   ./scripts/get-apk.sh
+   ```
+   (Dosya `İndirilenler/luvinya` klasörüne iner ve `termux-open` ile doğrudan Android yükleme ekranı açılır.)
+
+### Bilgisayarda / Emülatörde
 ```bash
 cd mobile
 flutter pub get

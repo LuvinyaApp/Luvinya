@@ -19,9 +19,11 @@ MVP'de AI özelliği YOK. Tüm yorumlar kural bazlı + şablon seçimi.
 
 ## 2. Roller ve Sınırlar
 
+> **KATI KURAL:** Biz (AI Agent + Winterus20) **SADECE FRONTEND (`mobile/`)** tarafına dokunacağız. `backend/` dizinine kesinlikle hiçbir kod yazılmaz veya müdahale edilmez. Backend tamamen arkadaşına (`yalnizkodlamaci`) aittir.
+
 1.  **AI Agent + Winterus20 (Frontend):**
-    - Sadece `mobile/` ve `docs/` altında çalışır.
-    - `backend/` altına kod yazmaz, sadece okuyup Swagger'a göre tüketir.
+    - Sadece frontend (`mobile/`) ve arayüz sözleşmesi takibi için `docs/` altında çalışır.
+    - `backend/` altına kesinlikle kod yazmaz, sadece okuyup Swagger / sözleşmeye göre tüketir.
     - Dal prefix'i: `ai/flutter-...` veya `mobile/...`
     - Her PR'da neyi, neden yaptığını Türkçe özetler.
 2.  **yalnizkodlamaci (Backend Dev, İnsan):**
@@ -30,7 +32,57 @@ MVP'de AI özelliği YOK. Tüm yorumlar kural bazlı + şablon seçimi.
     - Dal prefix'i: `backend/...`
     - Flutter koduna (`mobile/`) dokunmaz.
 
-## 3. Yorum Satırı Standardı (Zorunlu)
+## 3. Yaşayan Hafıza Bankası Protokolü (`brain/`)
+
+Her agent ve geliştirici çalışmaya başlamadan önce ve işi bitirdiğinde repo içindeki **`brain/`** klasörüyle senkronize olmak **ZORUNDADIR**:
+
+1. **İşe Başlarken (Context Hydration):**
+   - İlk olarak `brain/context/activeContext.md` (canlı seans odağı) ve `brain/context/learnings.md` (tuzaklar/öğrenilen dersler) dosyalarını oku.
+   - İlgili vizyon ve standartlar için `project-brief.md` ve `tech-context.md` dosyalarını incele.
+   - Yapılacak işi `brain/tasks/todo.md`'den `brain/tasks/in-progress.md`'ye taşı ve `activeContext.md`'ye kaydet.
+2. **Kritik Mimari Kararlarda (ADR):**
+   - Yeni bir kütüphane eklendiğinde veya temel mimari değiştiğinde `brain/decisions/` altına yeni bir ADR dosyası aç.
+3. **Backend Bağımsız Geliştirme (Mocks):**
+   - Backend henüz canlı değilken test ve entegrasyonlar için `brain/mocks/` altındaki sözleşme fixture'ları tüketilir.
+4. **Görev Tamamlandığında & PR Öncesi (Doğrulama Kapısı):**
+   - `./scripts/verify-brain.sh` çalıştırılarak dosya bütünlüğü, backend sınırları ve sahipsiz TODO'lar denetlenir.
+   - Yapılan iş `brain/tasks/completed.md` ve `activeContext.md` dosyalarına işlenir.
+
+---
+
+## 4. Repo Dizin Haritası
+
+```
+luvinya/
+├── AGENTS.md                  # Bu direktif belgesi ve çalışma kuralları
+├── docs/
+│   └── api-contract.md        # API sözleşmesi (tek doğruluk kaynağı)
+├── brain/                     # AI Living Memory Bank (Hafıza Merkezi)
+│   ├── README.md              # Hafıza bankası haritası ve kullanım kılavuzu
+│   ├── context/               # Vizyon, mimari standartlar ve bağlam
+│   │   ├── activeContext.md   # Canlı oturum köprüsü (Working memory)
+│   │   ├── learnings.md       # Öğrenilen dersler & tuzaklar (Episodik hafıza)
+│   │   ├── project-brief.md   # Vizyon, felsefe ve modüller
+│   │   ├── system-patterns.md # Mimariler, desenler ve Riverpod/Dio kuralları
+│   │   └── tech-context.md    # Teknoloji yığını, kısıtlar ve CI/CD
+│   ├── tasks/                 # todo, in-progress, completed takibi
+│   ├── decisions/             # Architecture Decision Records (ADRs)
+│   ├── mocks/                 # Sözleşmeye %100 uyumlu JSON yanıt şablonları
+│   ├── research/              # UI/UX, wellness ve API analizleri
+│   └── scratchpad/            # Anlık düşünce ve karalama alanı
+├── mobile/                    # Flutter Mobil Uygulama (AI yazar)
+│   ├── lib/                   # Feature-first kaynak kodları
+│   ├── test/                  # Birim ve widget testleri
+│   └── pubspec.yaml           # Bağımlılıklar
+├── backend/                   # C# .NET 8 Web API (Arkadaşın elle yazar, AI dokunmaz)
+└── scripts/
+    ├── get-apk.sh             # Bulutta derlenen APK'yı telefona indirme betiği
+    └── verify-brain.sh        # Hafıza bankası ve kural doğrulama betiği
+```
+
+---
+
+## 5. Yorum Satırı Standardı (Zorunlu)
 
 Arkadaşın kodu anlaması için Flutter tarafında yorumlar bol ve Türkçe olacak.
 
@@ -75,7 +127,7 @@ Kurallar:
 - `// TODO(AI):` -> AI'nın sonraki adımı.
 - Büyülü sayı yasak: `* 10`, `substring(0,3)` gibi şeylerin üstünde NEDEN yazacak.
 
-## 4. API Sözleşmesi Kuralları
+## 6. API Sözleşmesi Kuralları
 
 1.  Tek kaynak: `docs/api-contract.md` + Swagger. Kod değil, doküman haklıdır.
 2.  Base URL debug: `http://10.0.2.2:5000/api` (Android emulator localhost).
@@ -102,7 +154,7 @@ Minimum endpoint listesi (MVP):
 - `POST /api/iching/cast`
 - `GET /api/yoga/list?mood=yorgun`
 
-## 5. Flutter Kod Kuralları (AI için)
+## 7. Flutter Kod Kuralları (AI için)
 
 - State: Riverpod. Yeni state dosyası `*_provider.dart` olacak.
 - Network: Dio tek instance `lib/core/network/dio_client.dart`.
@@ -119,7 +171,7 @@ Minimum endpoint listesi (MVP):
   - Mock sadece `test/` + `lib/core/mocks/` altında, dosya adı `*.mock.dart` ve başında `// MOCK: sadece test, production'da kullanılmaz` yazar.
   - Boş / hata ekranında uydurma burç yazılmaz, `Tekrar dene` + `Önbellekteki son veri` gösterilir.
 
-## 6. Backend Standardı (C# - Arkadaşın için Yardım)
+## 8. Backend Standardı (C# - Arkadaşın için Yardım)
 
 AI, backend'i anlamak için şuna ihtiyaç duyar:
 
@@ -134,50 +186,125 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
 6.  C# yorum standardı: her Controller action üstünde `/// <summary>` + `/// <response code="200">` olacak,
     örnek response Swagger'da görünecek. Karmaşık hesap (burç, enerji skoru) üstünde `// NEDEN:` Türkçe açıklama.
 
-## 7. Git Workflow
+## 9. Git Workflow & GitHub Yönetim Rehberi (Commit, PR, Branch, Push, Merge)
 
-- `main` korumalı, direkt push yok.
-- Kişi başına dal YOK (`ahmet`, `mehmet` gibi uzun yaşayan dallar yasak).
-  Sebep: diverge olur, conflict büyür, PR takibi ölür.
-- Dal formatı: `<alan>/<kısa-iş>` — 1 iş = 1 dal = 1 PR, iş bitince dal silinir.
-  - AI + Winterus20 (Frontend): `ai/flutter-<kısa-iş>` örn: `ai/flutter-home-ui`, `ai/flutter-burc-detay`
-  - yalnizkodlamaci (Backend C#): `backend/<kısa-iş>` örn: `backend/auth-login`, `backend/horoscope-daily`
-  - Ortak doküman: `docs/api-contract-v1-horoscope` (iki taraf da dokunacaksa kısa ömürlü)
-- İsim yazmaya gerek yok, git author'dan zaten belli. İstersen sona ekleyebilirsin:
-  `backend/auth-login-ahmet` ama zorunlu değil.
-- PR şablonu:
-  - Ne değişti?
-  - API contract değişti mi? (evet/hayır)
-  - Test nasıl yapılır? (komut + ekran)
-  - TODO(BACKEND) / TODO(AI) kaldı mı?
-- Merge öncesi: `flutter analyze` temiz olmalı, backend `swagger` açılmalı.
-- Sync kuralı (dal yaşarken, en iyisi bu):
-  - `main` ilerlediyse dalını güncel tut, PR öncesi mutlaka sync et:
-  - `git fetch origin` -> `git checkout <dalın>` -> `git merge origin/main`
-  - Conflict varsa dalında çöz, `main`'e asla direkt push yok.
-  - Günde 1 sync yeterli, PR açmadan önce 1 sync şart.
-- Dal silme kuralı:
-  - PR `main`'e merge olunca dal silinir (GitHub'da Delete branch).
-  - Silmek kod silmez, history PR'da kalır.
-  - Yeni işe her zaman güncel `main`'den yeni dal: `git checkout main` -> `git pull` -> `git checkout -b <yeni-dal>`.
+Luvinya projesinde iki kişilik geliştirici ekibi (Frontend: Winterus20 + AI Agent, Backend: yalnizkodlamaci) arasındaki çakışmaları sıfırlamak, geçmişi temiz tutmak ve CI/CD hattını verimli işletmek için GitHub Flow standardı uygulanır.
 
-## 8. Definition of Done (MVP ekran için)
+### 9.1 Temel Prensipler ve Dal (Branch) Yönetimi
+- **`main` korumalıdır:** Doğrudan `main` dalına commit atmak veya push yapmak kesinlikle YASAKTIR.
+- **Kişi bazlı dal YASAKTIR:** `yigit`, `ahmet` gibi uzun yaşayan dallar zamanla ana daldan sapar ve merge conflict yaratır.
+- **Altın Kural:** **1 İş = 1 Dal = 1 PR = İş bitince dal silinir.**
+- **Dal Formatı:** `<alan>/<kısa-iş>`
+  - Frontend (AI + Winterus20): `ai/flutter-<kısa-iş>` örn: `ai/flutter-home-ui`, `ai/flutter-horoscope-view`
+  - Backend (yalnizkodlamaci): `backend/<kısa-iş>` örn: `backend/auth-login`, `backend/horoscope-daily`
+  - Ortak sözleşmeler: `docs/<kısa-iş>` örn: `docs/api-contract-v1-horoscope`
+
+### 9.2 Commit Mesaj Standardı (Conventional Commits)
+Tüm commit mesajları ne yapıldığını açıkça belirtmelidir:
+- `feat(scope): ...` -> Yeni özellik (örn: `feat(horoscope): gunluk burc detay ekrani UI eklendi`)
+- `fix(scope): ...` -> Hata düzeltmesi (örn: `fix(auth): token suresi doldugunda yonlendirme hatasi giderildi`)
+- `docs: ...` -> Dokümantasyon veya contract güncellemesi (örn: `docs: api-contract v1 guncellendi`)
+- `refactor(scope): ...` -> Kod davranışı değişmeden yapılan iyileştirmeler
+- `chore: ...` -> Bağımlılık, build, lint veya konfigürasyon değişiklikleri
+
+### 9.3 Uçtan Uca Geliştirme Döngüsü (Adım Adım)
+1. **Güncel `main`'den Dal Aç:**
+   ```bash
+   git checkout main
+   git pull origin main
+   git checkout -b ai/flutter-<is-adi>
+   ```
+2. **Kodla ve Commit At:**
+   ```bash
+   git add <degisen-dosyalar>
+   git commit -m "feat(<modul>): yapilan degisiklik aciklamasi"
+   ```
+3. **Uzak Depoya Gönder (Push):**
+   ```bash
+   git push -u origin ai/flutter-<is-adi>
+   ```
+4. **Pull Request (PR) Aç (Termux'tan Tek Komutla):**
+   ```bash
+   gh pr create --title "feat: Özellik Başlığı" --body "### Ne değişti?
+   - ...
+
+   ### API contract değişti mi?
+   Hayır.
+
+   ### Test nasıl yapılır?
+   ./scripts/get-apk.sh ile telefonda test edilir.
+
+   ### TODO(BACKEND) / TODO(AI) kaldı mı?
+   Yok."
+   ```
+5. **CI/CD Doğrulaması:** GitHub Actions otomatik olarak APK'yı derler (`✓ Checks passing`).
+6. **Birleştirme (Squash and Merge):**
+   Geliştirme esnasındaki ara commit'lerin `main` geçmişini kirletmemesi için birleştirme **Squash and Merge** ile yapılır ve dal silinir:
+   ```bash
+   gh pr merge --squash --delete-branch
+   ```
+7. **Temizlik ve Yeni İşe Geçiş:**
+   ```bash
+   git checkout main
+   git pull origin main
+   git branch -d ai/flutter-<is-adi>
+   ```
+
+### 9.4 Dal Senkronizasyonu (Sync) & Çakışma Önleme
+- Dal açıkken arkadaşın `main`'e yeni kod eklediyse, dalında iken ana daldaki yenilikleri kendi dalına çek:
+  ```bash
+  git fetch origin
+  git merge origin/main
+  ```
+- Çakışma (merge conflict) varsa kendi dalında çöz, dosyayı ekle ve pushla.
+- Frontend (`mobile/`) ve Backend (`backend/`) tamamen ayrı klasörlerde olduğu için dosya çakışması riski en aza indirilmiştir.
+
+### 9.5 Günlük Hızlı Komut Tablosu (Termux Cheat Sheet)
+| İşlem | Komut |
+| :--- | :--- |
+| Durum ve değişen dosyalar | `git status` |
+| Yeni özellik dalı aç | `git checkout -b ai/flutter-<is-adi>` |
+| Değişiklikleri kaydet | `git add . && git commit -m "feat(...): ..."` |
+| Dala push at | `git push` (ilk seferde `git push -u origin <dal>`) |
+| Terminalden PR aç | `gh pr create` |
+| Açık PR'ları listele | `gh pr list` |
+| PR durumunu görüntüle | `gh pr view <pr-no>` |
+| PR'ı squash merge et ve dalı sil | `gh pr merge --squash --delete-branch` |
+| Ana dala dönüp son hali çek | `git checkout main && git pull` |
+
+### 9.6 Mobil Derleme ve CI/CD Standardı (GitHub Actions)
+
+- **Telefonda Yerel Derleme Yasak:** Termux / mobil cihaz üzerinde yerel olarak Android SDK, Gradle ve APK derlemesi denenmez (aşırı RAM/CPU tüketimi, OOM killer ve cihaz ısınması nedeniyle).
+- **Otomatik Bulut Derlemesi:** Mobil APK derlemeleri sadece **GitHub Actions** (`.github/workflows/build-apk.yml`) üzerinden yürütülür.
+- **Tetiklenme:** `main`, `ai/**` ve `mobile/**` dallarına her push/PR yapıldığında GitHub sunucuları otomatik olarak APK derler ve artifact olarak saklar.
+- **Telefonda Test Akışı:**
+  1. Kod yazılır ve dala pushlanır (`git push`).
+  2. GitHub Actions APK'yı 2-3 dakikada derler.
+  3. Termux'tan tek komutla indirilir ve kurulur:
+     ```bash
+     ./scripts/get-apk.sh
+     ```
+     (APK otomatik olarak telefonun `İndirilenler` (`/storage/emulated/0/Download`) klasörüne indirilir ve `termux-open` ile yükleyici açılır.)
+
+## 10. Definition of Done (MVP ekran için)
 
 - [ ] API contract'ta endpoint tanımlı
 - [ ] Flutter ekranı + loading + error + empty state var
-- [ ] Yorum satırları 3. bölüme uygun
+- [ ] Yorum satırları 5. bölüme uygun
 - [ ] Manuel test adımları PR'da yazılı
 - [ ] TODO'lar etiketli, sahipsiz TODO yok
 
-## 9. Yasaklar
+## 11. Yasaklar
 
+- **KESİNLİKLE YASAK:** Biz (AI + Winterus20) sadece mobil frontend tarafına dokunuruz. `backend/` içine kod yazılmaz veya değiştirilmez.
+- Telefonda (Termux yerelinde) Gradle/Android APK derlemesi denenmesi yasaktır; tüm APK derlemeleri GitHub Actions CI üzerinden alınır.
 - AI `backend/` kodunu değiştirmez.
 - İnsan `mobile/` kodunu değiştirmez (okuyabilir).
 - `docs/api-contract.md` güncellenmeden endpoint değişikliği yapılmaz.
 - Yorumsuz public fonksiyon merge edilmez.
 - Türkçe kullanıcı metinleri koda gömülmez, `lib/l10n` veya `constants/strings.dart` kullanılır (ileride çoklu dil için).
 
-## 10. Güvenlik Yasakları (Frontend - AI uyar)
+## 12. Güvenlik Yasakları (Frontend - AI uyar)
 
 APK decompile edilir. Gizli hiçbir şey `mobile/` içine konmaz.
 
