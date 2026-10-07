@@ -1,0 +1,50 @@
+# AI & DEVELOPER LIVING MEMORY BANK (İKİNCİ BEYİN)
+## Luvinya Geliştirme Yönetim Merkezi
+
+Bu klasör, **Luvinya** (Kadın Spiritüel & Wellness Mobil Uygulaması) projesinin yaşayan hafıza bankasıdır (*Living Memory Bank*). Projenin vizyonu, mimari kararları (ADR), aktif görevleri, teknik kısıtları, kullanıcı araştırmaları ve çalışma notları burada tek bir standart altında tutulur.
+
+---
+
+## 📁 Dizin Mimarisi
+
+```
+brain/
+├── README.md               # Bu kılavuz ve klasör haritası
+│
+├── context/                # Projenin değişmez ve yaşayan bağlamı
+│   ├── project-brief.md    # Vizyon, kadın wellness felsefesi, hedef kitle ve ana modüller
+│   ├── system-patterns.md  # Flutter mimarisi (Feature-first), Riverpod, Dio ve UI standartları
+│   └── tech-context.md     # Teknoloji yığını, kütüphaneler, Termux kısıtları ve CI/CD
+│
+├── tasks/                  # Görev ve İlerleme Yönetimi
+│   ├── todo.md             # Sıradaki özellikler, ekranlar, backlog ve fazlar
+│   ├── in-progress.md      # Şu an aktif üzerinde çalışılan sprint/görev
+│   └── completed.md        # Tamamlanan işler, çözülen hatalar ve tarihçe
+│
+├── decisions/              # Mimari Karar Kayıtları (ADR - Architecture Decision Records)
+│   ├── 0001-flutter-riverpod-feature-first-architecture.md
+│   ├── 0002-cloud-build-ci-cd-and-termux-safety.md
+│   └── 0003-secure-token-storage-and-dio-interceptor.md
+│
+├── research/               # Kapsamlı Araştırma Notları ve Tasarım Rehberleri
+│   ├── wellness-spiritual-uiux-patterns.md # Mistik & kadın odaklı UI/UX kılavuzu
+│   └── api-contract-and-sync-strategy.md   # Backend sözleşmesi ve offline stratejisi
+│
+└── scratchpad/             # Geçici Düşünce Alanı & Karalamalar
+    └── active-scratch.md   # Hızlı denemeler, renk paletleri ve taslak notları
+```
+
+---
+
+## 📌 Çalışma Kuralları ve Protokol
+
+1. **İşe Başlarken (Context Hydration):**
+   - Her oturumda veya yeni bir aşamada önce `brain/context/` ve `brain/tasks/todo.md` taranır.
+   - Yapılacak iş `tasks/todo.md`'den `tasks/in-progress.md`'ye taşınır.
+2. **Kritik Mimari Kararlarda (ADR):**
+   - Yeni bir paket eklendiğinde, mimari desen veya veri akış stratejisi değiştiğinde `decisions/` altında ADR formatında kaydedilir.
+3. **Rol Sınırlarına Sadakat:**
+   - AI Agent ve mobil ekip **sadece** `mobile/` ve `docs/` altında çalışır; `backend/` dizinine kod yazılmaz.
+   - Backend bağımlılıkları `docs/api-contract.md` üzerinden takip edilir.
+4. **Görev Tamamlandığında (Reconciliation):**
+   - Yapılan iş `tasks/completed.md` dosyasına tarih, sürüm ve özetle işlenir.

@@ -32,7 +32,46 @@ MVP'de AI özelliği YOK. Tüm yorumlar kural bazlı + şablon seçimi.
     - Dal prefix'i: `backend/...`
     - Flutter koduna (`mobile/`) dokunmaz.
 
-## 3. Yorum Satırı Standardı (Zorunlu)
+## 3. Yaşayan Hafıza Bankası Protokolü (`brain/`)
+
+Her agent ve geliştirici çalışmaya başlamadan önce ve işi bitirdiğinde repo içindeki **`brain/`** klasörüyle senkronize olmak **ZORUNDADIR**:
+
+1. **İşe Başlarken (Context Hydration):**
+   - `brain/context/project-brief.md` ve `brain/context/tech-context.md` dosyalarını oku.
+   - `brain/tasks/todo.md` üzerindeki sıradaki görevi incele ve `brain/tasks/in-progress.md` dosyasına taşı.
+2. **Kritik Mimari Kararlarda (ADR):**
+   - Yeni bir kütüphane eklendiğinde veya temel mimari değiştiğinde `brain/decisions/` altına yeni bir ADR dosyası aç.
+3. **Görev Tamamlandığında (Reconciliation):**
+   - Yapılan işi `brain/tasks/completed.md` dosyasına tarih, sürüm ve özetle işle.
+
+---
+
+## 4. Repo Dizin Haritası
+
+```
+luvinya/
+├── AGENTS.md                  # Bu direktif belgesi ve çalışma kuralları
+├── docs/
+│   └── api-contract.md        # API sözleşmesi (tek doğruluk kaynağı)
+├── brain/                     # AI Living Memory Bank (Hafıza Merkezi)
+│   ├── README.md              # Hafıza bankası haritası ve kullanım kılavuzu
+│   ├── context/               # Vizyon, mimari standartlar ve bağlam
+│   ├── tasks/                 # todo, in-progress, completed takibi
+│   ├── decisions/             # Architecture Decision Records (ADRs)
+│   ├── research/              # UI/UX, wellness ve API senkronizasyon analizleri
+│   └── scratchpad/            # Anlık düşünce ve karalama alanı
+├── mobile/                    # Flutter Mobil Uygulama (AI yazar)
+│   ├── lib/                   # Feature-first kaynak kodları
+│   ├── test/                  # Birim ve widget testleri
+│   └── pubspec.yaml           # Bağımlılıklar
+├── backend/                   # C# .NET 8 Web API (Arkadaşın elle yazar, AI dokunmaz)
+└── scripts/
+    └── get-apk.sh             # Bulutta derlenen APK'yı telefona indirme betiği
+```
+
+---
+
+## 5. Yorum Satırı Standardı (Zorunlu)
 
 Arkadaşın kodu anlaması için Flutter tarafında yorumlar bol ve Türkçe olacak.
 
@@ -77,7 +116,7 @@ Kurallar:
 - `// TODO(AI):` -> AI'nın sonraki adımı.
 - Büyülü sayı yasak: `* 10`, `substring(0,3)` gibi şeylerin üstünde NEDEN yazacak.
 
-## 4. API Sözleşmesi Kuralları
+## 6. API Sözleşmesi Kuralları
 
 1.  Tek kaynak: `docs/api-contract.md` + Swagger. Kod değil, doküman haklıdır.
 2.  Base URL debug: `http://10.0.2.2:5000/api` (Android emulator localhost).
@@ -104,7 +143,7 @@ Minimum endpoint listesi (MVP):
 - `POST /api/iching/cast`
 - `GET /api/yoga/list?mood=yorgun`
 
-## 5. Flutter Kod Kuralları (AI için)
+## 7. Flutter Kod Kuralları (AI için)
 
 - State: Riverpod. Yeni state dosyası `*_provider.dart` olacak.
 - Network: Dio tek instance `lib/core/network/dio_client.dart`.
@@ -121,7 +160,7 @@ Minimum endpoint listesi (MVP):
   - Mock sadece `test/` + `lib/core/mocks/` altında, dosya adı `*.mock.dart` ve başında `// MOCK: sadece test, production'da kullanılmaz` yazar.
   - Boş / hata ekranında uydurma burç yazılmaz, `Tekrar dene` + `Önbellekteki son veri` gösterilir.
 
-## 6. Backend Standardı (C# - Arkadaşın için Yardım)
+## 8. Backend Standardı (C# - Arkadaşın için Yardım)
 
 AI, backend'i anlamak için şuna ihtiyaç duyar:
 
@@ -136,7 +175,7 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
 6.  C# yorum standardı: her Controller action üstünde `/// <summary>` + `/// <response code="200">` olacak,
     örnek response Swagger'da görünecek. Karmaşık hesap (burç, enerji skoru) üstünde `// NEDEN:` Türkçe açıklama.
 
-## 7. Git Workflow
+## 9. Git Workflow
 
 - `main` korumalı, direkt push yok.
 - Kişi başına dal YOK (`ahmet`, `mehmet` gibi uzun yaşayan dallar yasak).
@@ -163,7 +202,7 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
   - Silmek kod silmez, history PR'da kalır.
   - Yeni işe her zaman güncel `main`'den yeni dal: `git checkout main` -> `git pull` -> `git checkout -b <yeni-dal>`.
 
-### 7.1 Mobil Derleme ve CI/CD Standardı (GitHub Actions)
+### 9.1 Mobil Derleme ve CI/CD Standardı (GitHub Actions)
 
 - **Telefonda Yerel Derleme Yasak:** Termux / mobil cihaz üzerinde yerel olarak Android SDK, Gradle ve APK derlemesi denenmez (aşırı RAM/CPU tüketimi, OOM killer ve cihaz ısınması nedeniyle).
 - **Otomatik Bulut Derlemesi:** Mobil APK derlemeleri sadece **GitHub Actions** (`.github/workflows/build-apk.yml`) üzerinden yürütülür.
@@ -177,15 +216,15 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
      ```
      (APK otomatik olarak telefonun `İndirilenler` (`/storage/emulated/0/Download`) klasörüne indirilir ve `termux-open` ile yükleyici açılır.)
 
-## 8. Definition of Done (MVP ekran için)
+## 10. Definition of Done (MVP ekran için)
 
 - [ ] API contract'ta endpoint tanımlı
 - [ ] Flutter ekranı + loading + error + empty state var
-- [ ] Yorum satırları 3. bölüme uygun
+- [ ] Yorum satırları 5. bölüme uygun
 - [ ] Manuel test adımları PR'da yazılı
 - [ ] TODO'lar etiketli, sahipsiz TODO yok
 
-## 9. Yasaklar
+## 11. Yasaklar
 
 - **KESİNLİKLE YASAK:** Biz (AI + Winterus20) sadece mobil frontend tarafına dokunuruz. `backend/` içine kod yazılmaz veya değiştirilmez.
 - Telefonda (Termux yerelinde) Gradle/Android APK derlemesi denenmesi yasaktır; tüm APK derlemeleri GitHub Actions CI üzerinden alınır.
@@ -195,7 +234,7 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
 - Yorumsuz public fonksiyon merge edilmez.
 - Türkçe kullanıcı metinleri koda gömülmez, `lib/l10n` veya `constants/strings.dart` kullanılır (ileride çoklu dil için).
 
-## 10. Güvenlik Yasakları (Frontend - AI uyar)
+## 12. Güvenlik Yasakları (Frontend - AI uyar)
 
 APK decompile edilir. Gizli hiçbir şey `mobile/` içine konmaz.
 
