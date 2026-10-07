@@ -104,7 +104,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     border: Border.all(color: AppColors.borderSoft),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.textEspresso.withOpacity(0.02),
+                        color: AppColors.textEspresso.withValues(alpha: 0.02),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),

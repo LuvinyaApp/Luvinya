@@ -1,0 +1,7 @@
+# Miscellaneous
+*.log
+.DS_Store
+Thumbs.db
+
+# Flutter desktop scaffold (Mobile Android target)
+mobile/windows/

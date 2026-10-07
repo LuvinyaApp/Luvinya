@@ -26,13 +26,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _birthPlaceController = TextEditingController();
   final _birthDateController = TextEditingController();
-  final _birthTimeController = TextEditingController();
 
   DateTime? _selectedDate;
-  TimeOfDay? _selectedTime;
-  bool _unknownBirthTime = false;
+  String _selectedGender = 'female'; // 'female', 'male', 'other'
   bool _isLoading = false;
 
   @override
@@ -40,9 +37,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-    _birthPlaceController.dispose();
     _birthDateController.dispose();
-    _birthTimeController.dispose();
     super.dispose();
   }
 
@@ -77,38 +72,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
   }
 
-  /// Doğum saati seçici penceresini açar.
-  Future<void> _selectBirthTime() async {
-    if (_unknownBirthTime) return;
-
-    final initial = _selectedTime ?? const TimeOfDay(hour: 12, minute: 0);
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: initial,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.sagePrimary,
-              onPrimary: AppColors.surfaceWhite,
-              onSurface: AppColors.textEspresso,
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (picked != null) {
-      setState(() {
-        _selectedTime = picked;
-        final hour = picked.hour.toString().padLeft(2, '0');
-        final minute = picked.minute.toString().padLeft(2, '0');
-        _birthTimeController.text = '$hour:$minute';
-      });
-    }
-  }
-
   Future<void> _handleRegister() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -124,20 +87,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     setState(() => _isLoading = true);
 
-    // NEDEN: Doğum saati bilinmiyorsa astrolojide standart olarak öğle 12:00 kabul edilir.
-    final finalBirthTime = _unknownBirthTime
-        ? '12:00'
-        : (_birthTimeController.text.isNotEmpty ? _birthTimeController.text : null);
-
     final success = await ref.read(authControllerProvider.notifier).register(
           name: _nameController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text,
           birthDate: _birthDateController.text,
-          birthTime: finalBirthTime,
-          birthPlace: _birthPlaceController.text.trim().isNotEmpty
-              ? _birthPlaceController.text.trim()
-              : null,
+          gender: _selectedGender,
         );
 
     if (!mounted) return;
@@ -252,7 +207,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     border: Border.all(color: AppColors.borderSoft),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.textEspresso.withOpacity(0.02),
+                        color: AppColors.textEspresso.withValues(alpha: 0.02),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -299,12 +254,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         },
                       ),
 
-                      // Göksel Bilgiler Bölümü
+                      // Göksel Profil & Cinsiyet Bölümü
                       const SizedBox(height: 20),
                       const Divider(color: AppColors.borderSoft, height: 1),
                       const SizedBox(height: 16),
                       Text(
-                        'DOĞUM BİLGİLERİ (GÖKSEL KONUM)',
+                        'GÖKSEL PROFİL',
                         style: AppTypography.labelUppercase.copyWith(
                           color: AppColors.sagePrimary,
                           fontSize: 10,
@@ -331,79 +286,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
 
-                      // Doğum Saati ve Bilmiyorum Toggle
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Expanded(
-                            flex: 5,
-                            child: MinimalTextField(
-                              label: 'Doğum Saati',
-                              hint: '14:30',
-                              controller: _birthTimeController,
-                              readOnly: true,
-                              enabled: !_unknownBirthTime,
-                              onTap: _selectBirthTime,
-                              suffixIcon: const Icon(
-                                Icons.access_time,
-                                size: 18,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            flex: 4,
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Row(
-                                children: [
-                                  SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: Checkbox(
-                                      value: _unknownBirthTime,
-                                      activeColor: AppColors.sagePrimary,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                      onChanged: (val) {
-                                        setState(() {
-                                          _unknownBirthTime = val ?? false;
-                                          if (_unknownBirthTime) {
-                                            _birthTimeController.text = '12:00';
-                                          } else {
-                                            _birthTimeController.clear();
-                                          }
-                                        });
-                                      },
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      'Saatimi bilmiyorum',
-                                      style: AppTypography.bodySmall.copyWith(
-                                        fontSize: 11,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
+                      // Cinsiyet Seçimi
+                      Text(
+                        'CİNSİYET *',
+                        style: AppTypography.labelUppercase.copyWith(
+                          color: AppColors.sagePrimary,
+                          fontSize: 10,
+                        ),
                       ),
-                      const SizedBox(height: 14),
-
-                      // Doğum Yeri (Şehir)
-                      MinimalTextField(
-                        label: 'Doğum Yeri (Şehir / İlçe)',
-                        hint: 'Örn: İstanbul',
-                        controller: _birthPlaceController,
-                      ),
+                      const SizedBox(height: 8),
+                      _buildGenderSelector(),
                       const SizedBox(height: 24),
 
                       // Kayıt Butonu
@@ -451,6 +345,72 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  /// Kadın, Erkek ve Diğer seçeneklerini içeren zarif ve minimalist cinsiyet seçici.
+  Widget _buildGenderSelector() {
+    final options = [
+      {'key': 'female', 'label': 'Kadın', 'icon': Icons.female},
+      {'key': 'male', 'label': 'Erkek', 'icon': Icons.male},
+      {'key': 'other', 'label': 'Diğer', 'icon': Icons.auto_awesome_outlined},
+    ];
+
+    return Row(
+      children: options.map((opt) {
+        final key = opt['key'] as String;
+        final label = opt['label'] as String;
+        final icon = opt['icon'] as IconData;
+        final isSelected = _selectedGender == key;
+
+        return Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: key == 'female' ? 0 : 4,
+              right: key == 'other' ? 0 : 4,
+            ),
+            child: InkWell(
+              onTap: () {
+                setState(() {
+                  _selectedGender = key;
+                });
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.sageSubtle : AppColors.surfaceWhite,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isSelected ? AppColors.sagePrimary : AppColors.borderSoft,
+                    width: isSelected ? 1.5 : 1.0,
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      icon,
+                      size: 16,
+                      color: isSelected ? AppColors.sagePrimary : AppColors.textMuted,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      label,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: isSelected ? AppColors.sagePrimary : AppColors.textMuted,
+                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

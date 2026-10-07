@@ -29,6 +29,8 @@
 
 ### POST /api/auth/register
 
+> **NOT (Frontend Güncellemesi):** Mobil tarafta doğum saati (`birthTime`) ve doğum yeri (`birthPlace`) alanları kaldırılmış, yerine kullanıcı cinsiyetini belirten `gender` alanı (`female`, `male`, `other`) eklenmiştir.
+
 C# DTO:
 
 ```csharp

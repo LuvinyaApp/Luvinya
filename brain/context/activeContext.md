@@ -22,7 +22,7 @@
 ## 🕒 Son 3 Adımda Ne Yapıldı?
 1. **Tasarım Sistemi:** Warm Ceramic & Sage Zen minimalist editoryal tasarım sistemi (`app_colors.dart`, `app_typography.dart`, `app_theme.dart`) kuruldu.
 2. **Core & Auth Mimarisi:** Riverpod, Dio HTTP client, `flutter_secure_storage` (JWT) ve 'Contract-Ready Mock Fallback' destekli çift modlu `AuthRepositoryImpl` hayata geçirildi.
-3. **Ekranlar & Yönlendirme:** `WelcomeScreen`, `LoginScreen`, `RegisterScreen` (Doğum tarihi takvimi + 'Saatimi bilmiyorum' anahtarı) ve `AuthGate` oturum kapısı geliştirilip `main.dart` entegrasyonu tamamlandı.
+3. **Kayıt Akışı Sadeleştirmesi:** `RegisterScreen` üzerinde doğum saati ve doğum yeri kaldırıldı; yerine 'Kadın', 'Erkek', 'Diğer' seçenekli şık ve minimalist cinsiyet seçici (`gender`) entegre edildi. DTO, controller ve testler güncellendi.
 
 ---
 

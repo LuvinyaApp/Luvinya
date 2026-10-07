@@ -41,8 +41,8 @@ dependencies:
   # Network HTTP Client
   dio: ^5.4.3
 
-  # Secure Storage for JWT token
-  flutter_secure_storage: ^9.2.2
+  # Local Storage for JWT token (cross-platform: Android & Windows)
+  shared_preferences: ^2.2.3
 
   # Typography (Cormorant Garamond & Plus Jakarta Sans)
   google_fonts: ^6.2.1

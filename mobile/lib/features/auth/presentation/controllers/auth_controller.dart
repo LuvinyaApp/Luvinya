@@ -71,8 +71,7 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
     required String email,
     required String password,
     required String birthDate,
-    String? birthTime,
-    String? birthPlace,
+    required String gender,
   }) async {
     state = const AsyncValue.loading();
     try {
@@ -81,8 +80,7 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
         email: email,
         password: password,
         birthDate: birthDate,
-        birthTime: birthTime,
-        birthPlace: birthPlace,
+        gender: gender,
       );
       final session = await _repository.register(request);
       state = AsyncValue.data(session);

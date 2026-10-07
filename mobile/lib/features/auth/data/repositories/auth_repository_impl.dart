@@ -17,24 +17,23 @@ import '../models/register_request_dto.dart';
 /// NEDEN: Backend henüz yerelde veya sunucuda aktif değilken uygulamanın test
 /// edilebilmesi için 'Contract-Ready Mock Fallback' deseni uygulanmıştır.
 class AuthRepositoryImpl implements AuthRepository {
-  final AuthRemoteDatasource _remoteDatasource;
-  final SecureStorageService _storageService;
+  final AuthRemoteDatasource remoteDatasource;
+  final SecureStorageService storageService;
 
   // Mock modu bayrağı (Backend henüz placeholder olduğu için varsayılan true)
   final bool enableMockFallback;
 
   AuthRepositoryImpl({
-    required AuthRemoteDatasource remoteDatasource,
-    required SecureStorageService storageService,
+    required this.remoteDatasource,
+    required this.storageService,
     this.enableMockFallback = true,
-  })  : _remoteDatasource = remoteDatasource,
-        _storageService = storageService;
+  });
 
   @override
   Future<UserSession> register(RegisterRequestDto request) async {
     try {
-      final response = await _remoteDatasource.register(request);
-      return _persistSession(response, userName: request.name);
+      final response = await remoteDatasource.register(request);
+      return await _persistSession(response, userName: request.name);
     } on DioException catch (dioError) {
       // NEDEN: Backend kapalı veya ulaşılamaz durumdaysa mock fallback devreye girer.
       if (enableMockFallback && _isConnectionError(dioError)) {
@@ -52,8 +51,8 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<UserSession> login(LoginRequestDto request) async {
     try {
-      final response = await _remoteDatasource.login(request);
-      return _persistSession(response);
+      final response = await remoteDatasource.login(request);
+      return await _persistSession(response);
     } on DioException catch (dioError) {
       if (enableMockFallback && _isConnectionError(dioError)) {
         return _simulateMockLogin(request);
@@ -69,9 +68,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<UserSession?> getActiveSession() async {
-    final token = await _storageService.getToken();
-    final userId = await _storageService.getUserId();
-    final sign = await _storageService.getUserSign();
+    final token = await storageService.getToken();
+    final userId = await storageService.getUserId();
+    final sign = await storageService.getUserSign();
 
     if (token != null && userId != null && sign != null) {
       return UserSession(
@@ -85,7 +84,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
-    await _storageService.clearAuth();
+    await storageService.clearAuth();
   }
 
   /// Token ve kullanıcı bilgilerini cihazın güvenli hafızasına yazar.
@@ -93,8 +92,8 @@ class AuthRepositoryImpl implements AuthRepository {
     AuthResponseDto dto, {
     String? userName,
   }) async {
-    await _storageService.saveToken(dto.token);
-    await _storageService.saveUserMeta(userId: dto.userId, sign: dto.sign);
+    await storageService.saveToken(dto.token);
+    await storageService.saveUserMeta(userId: dto.userId, sign: dto.sign);
 
     return UserSession(
       userId: dto.userId,

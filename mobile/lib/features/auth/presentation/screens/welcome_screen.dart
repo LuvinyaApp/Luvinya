@@ -55,7 +55,7 @@ class WelcomeScreen extends StatelessWidget {
                   border: Border.all(color: AppColors.borderSoft),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.textEspresso.withOpacity(0.03),
+                      color: AppColors.textEspresso.withValues(alpha: 0.03),
                       blurRadius: 16,
                       offset: const Offset(0, 4),
                     ),

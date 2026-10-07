@@ -42,7 +42,7 @@ class MinimalButton extends StatelessWidget {
               onPressed: isLoading ? null : onPressed,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.sagePrimary,
-                disabledBackgroundColor: AppColors.sagePrimary.withOpacity(0.6),
+                disabledBackgroundColor: AppColors.sagePrimary.withValues(alpha: 0.6),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),

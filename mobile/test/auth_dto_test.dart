@@ -16,8 +16,7 @@ void main() {
         email: 'merve@mail.com',
         password: 'password123',
         birthDate: '2000-05-12',
-        birthTime: '14:30',
-        birthPlace: 'İstanbul',
+        gender: 'female',
       );
 
       final json = dto.toJson();
@@ -25,8 +24,7 @@ void main() {
       expect(json['name'], 'Merve');
       expect(json['email'], 'merve@mail.com');
       expect(json['birthDate'], '2000-05-12');
-      expect(json['birthTime'], '14:30');
-      expect(json['birthPlace'], 'İstanbul');
+      expect(json['gender'], 'female');
     });
 
     test('LoginRequestDto JSON dönüşümü sözleşmeye tam uymalı', () {

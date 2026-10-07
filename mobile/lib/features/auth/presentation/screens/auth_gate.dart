@@ -22,7 +22,7 @@ class AuthGate extends ConsumerWidget {
 
     return authState.when(
       loading: () => const _SplashScreen(),
-      error: (_, __) => const WelcomeScreen(),
+      error: (_, _) => const WelcomeScreen(),
       data: (session) {
         if (session != null && session.isAuthenticated) {
           return _AuthenticatedHomeScreen(
