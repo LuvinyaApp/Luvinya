@@ -37,12 +37,16 @@ MVP'de AI özelliği YOK. Tüm yorumlar kural bazlı + şablon seçimi.
 Her agent ve geliştirici çalışmaya başlamadan önce ve işi bitirdiğinde repo içindeki **`brain/`** klasörüyle senkronize olmak **ZORUNDADIR**:
 
 1. **İşe Başlarken (Context Hydration):**
-   - `brain/context/project-brief.md` ve `brain/context/tech-context.md` dosyalarını oku.
-   - `brain/tasks/todo.md` üzerindeki sıradaki görevi incele ve `brain/tasks/in-progress.md` dosyasına taşı.
+   - İlk olarak `brain/context/activeContext.md` (canlı seans odağı) ve `brain/context/learnings.md` (tuzaklar/öğrenilen dersler) dosyalarını oku.
+   - İlgili vizyon ve standartlar için `project-brief.md` ve `tech-context.md` dosyalarını incele.
+   - Yapılacak işi `brain/tasks/todo.md`'den `brain/tasks/in-progress.md`'ye taşı ve `activeContext.md`'ye kaydet.
 2. **Kritik Mimari Kararlarda (ADR):**
    - Yeni bir kütüphane eklendiğinde veya temel mimari değiştiğinde `brain/decisions/` altına yeni bir ADR dosyası aç.
-3. **Görev Tamamlandığında (Reconciliation):**
-   - Yapılan işi `brain/tasks/completed.md` dosyasına tarih, sürüm ve özetle işle.
+3. **Backend Bağımsız Geliştirme (Mocks):**
+   - Backend henüz canlı değilken test ve entegrasyonlar için `brain/mocks/` altındaki sözleşme fixture'ları tüketilir.
+4. **Görev Tamamlandığında & PR Öncesi (Doğrulama Kapısı):**
+   - `./scripts/verify-brain.sh` çalıştırılarak dosya bütünlüğü, backend sınırları ve sahipsiz TODO'lar denetlenir.
+   - Yapılan iş `brain/tasks/completed.md` ve `activeContext.md` dosyalarına işlenir.
 
 ---
 
@@ -56,9 +60,15 @@ luvinya/
 ├── brain/                     # AI Living Memory Bank (Hafıza Merkezi)
 │   ├── README.md              # Hafıza bankası haritası ve kullanım kılavuzu
 │   ├── context/               # Vizyon, mimari standartlar ve bağlam
+│   │   ├── activeContext.md   # Canlı oturum köprüsü (Working memory)
+│   │   ├── learnings.md       # Öğrenilen dersler & tuzaklar (Episodik hafıza)
+│   │   ├── project-brief.md   # Vizyon, felsefe ve modüller
+│   │   ├── system-patterns.md # Mimariler, desenler ve Riverpod/Dio kuralları
+│   │   └── tech-context.md    # Teknoloji yığını, kısıtlar ve CI/CD
 │   ├── tasks/                 # todo, in-progress, completed takibi
 │   ├── decisions/             # Architecture Decision Records (ADRs)
-│   ├── research/              # UI/UX, wellness ve API senkronizasyon analizleri
+│   ├── mocks/                 # Sözleşmeye %100 uyumlu JSON yanıt şablonları
+│   ├── research/              # UI/UX, wellness ve API analizleri
 │   └── scratchpad/            # Anlık düşünce ve karalama alanı
 ├── mobile/                    # Flutter Mobil Uygulama (AI yazar)
 │   ├── lib/                   # Feature-first kaynak kodları
@@ -66,7 +76,8 @@ luvinya/
 │   └── pubspec.yaml           # Bağımlılıklar
 ├── backend/                   # C# .NET 8 Web API (Arkadaşın elle yazar, AI dokunmaz)
 └── scripts/
-    └── get-apk.sh             # Bulutta derlenen APK'yı telefona indirme betiği
+    ├── get-apk.sh             # Bulutta derlenen APK'yı telefona indirme betiği
+    └── verify-brain.sh        # Hafıza bankası ve kural doğrulama betiği
 ```
 
 ---
