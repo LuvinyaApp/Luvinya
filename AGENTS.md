@@ -186,34 +186,93 @@ AI, backend'i anlamak için şuna ihtiyaç duyar:
 6.  C# yorum standardı: her Controller action üstünde `/// <summary>` + `/// <response code="200">` olacak,
     örnek response Swagger'da görünecek. Karmaşık hesap (burç, enerji skoru) üstünde `// NEDEN:` Türkçe açıklama.
 
-## 9. Git Workflow
+## 9. Git Workflow & GitHub Yönetim Rehberi (Commit, PR, Branch, Push, Merge)
 
-- `main` korumalı, direkt push yok.
-- Kişi başına dal YOK (`ahmet`, `mehmet` gibi uzun yaşayan dallar yasak).
-  Sebep: diverge olur, conflict büyür, PR takibi ölür.
-- Dal formatı: `<alan>/<kısa-iş>` — 1 iş = 1 dal = 1 PR, iş bitince dal silinir.
-  - AI + Winterus20 (Frontend): `ai/flutter-<kısa-iş>` örn: `ai/flutter-home-ui`, `ai/flutter-burc-detay`
-  - yalnizkodlamaci (Backend C#): `backend/<kısa-iş>` örn: `backend/auth-login`, `backend/horoscope-daily`
-  - Ortak doküman: `docs/api-contract-v1-horoscope` (iki taraf da dokunacaksa kısa ömürlü)
-- İsim yazmaya gerek yok, git author'dan zaten belli. İstersen sona ekleyebilirsin:
-  `backend/auth-login-ahmet` ama zorunlu değil.
-- PR şablonu:
-  - Ne değişti?
-  - API contract değişti mi? (evet/hayır)
-  - Test nasıl yapılır? (komut + ekran)
-  - TODO(BACKEND) / TODO(AI) kaldı mı?
-- Merge öncesi: `flutter analyze` temiz olmalı, backend `swagger` açılmalı.
-- Sync kuralı (dal yaşarken, en iyisi bu):
-  - `main` ilerlediyse dalını güncel tut, PR öncesi mutlaka sync et:
-  - `git fetch origin` -> `git checkout <dalın>` -> `git merge origin/main`
-  - Conflict varsa dalında çöz, `main`'e asla direkt push yok.
-  - Günde 1 sync yeterli, PR açmadan önce 1 sync şart.
-- Dal silme kuralı:
-  - PR `main`'e merge olunca dal silinir (GitHub'da Delete branch).
-  - Silmek kod silmez, history PR'da kalır.
-  - Yeni işe her zaman güncel `main`'den yeni dal: `git checkout main` -> `git pull` -> `git checkout -b <yeni-dal>`.
+Luvinya projesinde iki kişilik geliştirici ekibi (Frontend: Winterus20 + AI Agent, Backend: yalnizkodlamaci) arasındaki çakışmaları sıfırlamak, geçmişi temiz tutmak ve CI/CD hattını verimli işletmek için GitHub Flow standardı uygulanır.
 
-### 9.1 Mobil Derleme ve CI/CD Standardı (GitHub Actions)
+### 9.1 Temel Prensipler ve Dal (Branch) Yönetimi
+- **`main` korumalıdır:** Doğrudan `main` dalına commit atmak veya push yapmak kesinlikle YASAKTIR.
+- **Kişi bazlı dal YASAKTIR:** `yigit`, `ahmet` gibi uzun yaşayan dallar zamanla ana daldan sapar ve merge conflict yaratır.
+- **Altın Kural:** **1 İş = 1 Dal = 1 PR = İş bitince dal silinir.**
+- **Dal Formatı:** `<alan>/<kısa-iş>`
+  - Frontend (AI + Winterus20): `ai/flutter-<kısa-iş>` örn: `ai/flutter-home-ui`, `ai/flutter-horoscope-view`
+  - Backend (yalnizkodlamaci): `backend/<kısa-iş>` örn: `backend/auth-login`, `backend/horoscope-daily`
+  - Ortak sözleşmeler: `docs/<kısa-iş>` örn: `docs/api-contract-v1-horoscope`
+
+### 9.2 Commit Mesaj Standardı (Conventional Commits)
+Tüm commit mesajları ne yapıldığını açıkça belirtmelidir:
+- `feat(scope): ...` -> Yeni özellik (örn: `feat(horoscope): gunluk burc detay ekrani UI eklendi`)
+- `fix(scope): ...` -> Hata düzeltmesi (örn: `fix(auth): token suresi doldugunda yonlendirme hatasi giderildi`)
+- `docs: ...` -> Dokümantasyon veya contract güncellemesi (örn: `docs: api-contract v1 guncellendi`)
+- `refactor(scope): ...` -> Kod davranışı değişmeden yapılan iyileştirmeler
+- `chore: ...` -> Bağımlılık, build, lint veya konfigürasyon değişiklikleri
+
+### 9.3 Uçtan Uca Geliştirme Döngüsü (Adım Adım)
+1. **Güncel `main`'den Dal Aç:**
+   ```bash
+   git checkout main
+   git pull origin main
+   git checkout -b ai/flutter-<is-adi>
+   ```
+2. **Kodla ve Commit At:**
+   ```bash
+   git add <degisen-dosyalar>
+   git commit -m "feat(<modul>): yapilan degisiklik aciklamasi"
+   ```
+3. **Uzak Depoya Gönder (Push):**
+   ```bash
+   git push -u origin ai/flutter-<is-adi>
+   ```
+4. **Pull Request (PR) Aç (Termux'tan Tek Komutla):**
+   ```bash
+   gh pr create --title "feat: Özellik Başlığı" --body "### Ne değişti?
+   - ...
+
+   ### API contract değişti mi?
+   Hayır.
+
+   ### Test nasıl yapılır?
+   ./scripts/get-apk.sh ile telefonda test edilir.
+
+   ### TODO(BACKEND) / TODO(AI) kaldı mı?
+   Yok."
+   ```
+5. **CI/CD Doğrulaması:** GitHub Actions otomatik olarak APK'yı derler (`✓ Checks passing`).
+6. **Birleştirme (Squash and Merge):**
+   Geliştirme esnasındaki ara commit'lerin `main` geçmişini kirletmemesi için birleştirme **Squash and Merge** ile yapılır ve dal silinir:
+   ```bash
+   gh pr merge --squash --delete-branch
+   ```
+7. **Temizlik ve Yeni İşe Geçiş:**
+   ```bash
+   git checkout main
+   git pull origin main
+   git branch -d ai/flutter-<is-adi>
+   ```
+
+### 9.4 Dal Senkronizasyonu (Sync) & Çakışma Önleme
+- Dal açıkken arkadaşın `main`'e yeni kod eklediyse, dalında iken ana daldaki yenilikleri kendi dalına çek:
+  ```bash
+  git fetch origin
+  git merge origin/main
+  ```
+- Çakışma (merge conflict) varsa kendi dalında çöz, dosyayı ekle ve pushla.
+- Frontend (`mobile/`) ve Backend (`backend/`) tamamen ayrı klasörlerde olduğu için dosya çakışması riski en aza indirilmiştir.
+
+### 9.5 Günlük Hızlı Komut Tablosu (Termux Cheat Sheet)
+| İşlem | Komut |
+| :--- | :--- |
+| Durum ve değişen dosyalar | `git status` |
+| Yeni özellik dalı aç | `git checkout -b ai/flutter-<is-adi>` |
+| Değişiklikleri kaydet | `git add . && git commit -m "feat(...): ..."` |
+| Dala push at | `git push` (ilk seferde `git push -u origin <dal>`) |
+| Terminalden PR aç | `gh pr create` |
+| Açık PR'ları listele | `gh pr list` |
+| PR durumunu görüntüle | `gh pr view <pr-no>` |
+| PR'ı squash merge et ve dalı sil | `gh pr merge --squash --delete-branch` |
+| Ana dala dönüp son hali çek | `git checkout main && git pull` |
+
+### 9.6 Mobil Derleme ve CI/CD Standardı (GitHub Actions)
 
 - **Telefonda Yerel Derleme Yasak:** Termux / mobil cihaz üzerinde yerel olarak Android SDK, Gradle ve APK derlemesi denenmez (aşırı RAM/CPU tüketimi, OOM killer ve cihaz ısınması nedeniyle).
 - **Otomatik Bulut Derlemesi:** Mobil APK derlemeleri sadece **GitHub Actions** (`.github/workflows/build-apk.yml`) üzerinden yürütülür.

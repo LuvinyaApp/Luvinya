@@ -17,9 +17,10 @@
 ---
 
 ## 🕒 Son 3 Adımda Ne Yapıldı?
-1. `brain/context/activeContext.md` (canlı seans köprüsü) ve `brain/context/learnings.md` (tuzaklar ve tecrübe kütüğü) oluşturuldu.
-2. `docs/api-contract.md` ile birebir uyumlu 6 adet JSON yanıt şablonu `brain/mocks/` altına yerleştirildi.
-3. `scripts/verify-brain.sh` doğrulama betiği yazılarak çalıştırıldı (0 hata, 0 uyarı ile tam doğrulandı) ve `AGENTS.md` güncellendi.
+1. `brain/context/activeContext.md` ve `brain/context/learnings.md` oluşturuldu; 6 adet mock JSON eklendi.
+2. `scripts/verify-brain.sh` doğrulama betiği yazılarak çalıştırıldı (0 hata ile doğrulandı).
+3. ADR 0004 (Git & GitHub İş Akışı) oluşturuldu; Git, Branch, PR, Commit ve Merge standartları doğrudan `AGENTS.md` içerisine kaydedildi.
+
 
 ---
 

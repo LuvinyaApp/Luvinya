@@ -56,3 +56,14 @@ lib/
 - Public fonksiyonlarda `///` dartdoc.
 - İş kurallarında zorunlu `// NEDEN:` açıklaması.
 - Backend bekleyen yerlerde `// TODO(BACKEND):`.
+
+---
+
+## 6. Git & GitHub İş Akışı Standartları
+- **Dal Formatı:** `ai/flutter-<kısa-iş>` (Frontend) ve `backend/<kısa-iş>` (Backend).
+- **GitHub Flow:** 1 İş = 1 Dal = 1 PR = İş bitince dal silinir. `main` dalına doğrudan push yasaktır.
+- **Commit Formatı:** Conventional Commits (`feat(scope): ...`, `fix(scope): ...`, `docs: ...`, `chore: ...`).
+- **Termux & GH CLI:** PR açma (`gh pr create`), takip (`gh pr list`), inceleme (`gh pr view`) ve squash merge (`gh pr merge --squash --delete-branch`) terminalden yönetilir.
+- **CI/CD APK:** Her PR'da GitHub Actions bulutta otomatik derler, telefonda `./scripts/get-apk.sh` ile çekilir.
+- **Senkronizasyon (Sync):** `main` ilerlediğinde mevcut dalda `git fetch origin && git merge origin/main` çalıştırılarak dal güncel tutulur.
+

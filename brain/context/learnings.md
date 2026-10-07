@@ -33,3 +33,13 @@
 
 ## 🔒 4. Güvenlik
 - **Gotcha 9 (Loglarda Token İfşası):** Dio `LogInterceptor` kullanılırken `requestHeader: false` veya token alanını maskeleyen özel interceptor kullanılmalıdır. `flutter_secure_storage`'daki token asla console loglarına basılmaz.
+
+---
+
+## 🐙 5. Git, GitHub & Ekip İşbirliği (Branch, PR, Conflict)
+- **Gotcha 10 (Uzun Ömürlü Dal Tuzağı):** Kişi adına açılan dallar (`yigit`, `ahmet`) zamanla ana daldan (`main`) kopar ve devasa çakışmalara yol açar.
+  - **Kural:** Her iş için kısa ömürlü dal açılır (`ai/flutter-...` veya `backend/...`). İş tamamlanıp PR merge edilince o dal silinir.
+- **Gotcha 11 (Eski Main Üzerine PR Açma):** Dal geliştirilirken arkadaşın `main`'e yeni kod eklemişse doğrudan merge etmek yerine dal içinde `git fetch origin && git merge origin/main` yapılarak çakışma erkenden kendi dalında çözülmelidir.
+- **Gotcha 12 (Commit Kalabalığı vs Squash Merge):** Geliştirme sürecindeki onlarca ufak commit'in `main` geçmişini kirletmemesi için PR birleştirilirken mutlaka **Squash and Merge** (`gh pr merge --squash --delete-branch`) kullanılır.
+- **Gotcha 13 (Termux GH CLI Pratikliği):** Termux'ta `gh` CLI kurulu ve oturumu açıktır. Tarayıcıya geçmeye gerek kalmadan `gh pr create` ile doğrudan terminalden PR açılabilir.
+
