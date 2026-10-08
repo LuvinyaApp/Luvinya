@@ -20,16 +20,17 @@
 ---
 
 ## 🕒 Son 3 Adımda Ne Yapıldı?
-1. **Tasarım Sistemi:** Warm Ceramic & Sage Zen minimalist editoryal tasarım sistemi (`app_colors.dart`, `app_typography.dart`, `app_theme.dart`) kuruldu.
-2. **Core & Auth Mimarisi:** Riverpod, Dio HTTP client, `flutter_secure_storage` (JWT) ve 'Contract-Ready Mock Fallback' destekli çift modlu `AuthRepositoryImpl` hayata geçirildi.
-3. **Kayıt Akışı Sadeleştirmesi:** `RegisterScreen` üzerinde doğum saati ve doğum yeri kaldırıldı; yerine 'Kadın', 'Erkek', 'Diğer' seçenekli şık ve minimalist cinsiyet seçici (`gender`) entegre edildi. DTO, controller ve testler güncellendi.
+1. **Güvenlik Standardı Tamamlandı:** `flutter_secure_storage` entegre edilerek JWT token Android Keystore (encryptedSharedPreferences) güvenliğine geçirildi ([AGENTS.md](file:///data/data/com.termux/files/home/luvinya/AGENTS.md) Madde 12.2).
+2. **Sözleşme Senkronizasyonu:** `docs/api-contract.md` üzerindeki C# `RegisterRequest` DTO'su ve JSON örneği `gender` alanı ile tam uyumlu hale getirildi.
+3. **Hata Yönetimi ve Repository İyileştirmesi:** `AuthRepositoryImpl` içindeki fallback mantığı sadece bağlantı hatalarıyla sınırlandırıldı; sunucudan dönen gerçek hata mesajlarının UI formlarında dinamik gösterimi sağlandı.
 
 ---
 
 ## ⏭️ Sıradaki Acil Adımlar (Immediate Next Steps)
-1. [ ] `./scripts/verify-brain.sh` ile hafıza bankası ve kural denetimi çalıştırma.
+1. [x] `./scripts/verify-brain.sh` ile hafıza bankası ve kural denetimi çalıştırma.
 2. [ ] Değişiklikleri Conventional Commit ile kaydetme ve `origin ai/flutter-auth-feature` dalına pushlama.
-3. [ ] GitHub Actions CI hattı üzerinden ilk APK derlemesini doğrulama.
+3. [ ] GitHub Actions CI hattı üzerinden APK derlemesini doğrulama.
+4. [ ] `gh pr create` ile PR oluşturma.
 
 ---
 

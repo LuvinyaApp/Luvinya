@@ -4,62 +4,63 @@
 // Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Depolama sağlayıcısı (Riverpod Provider).
 final secureStorageServiceProvider = Provider<SecureStorageService>((ref) {
   return SecureStorageService();
 });
 
-/// Cihazın yerel depolama alanını kullanan oturum saklama servisi.
+/// Cihazın şifreli donanım alanını (Android Keystore) kullanan oturum saklama servisi.
 ///
-/// NEDEN: Hem Android'de hem Windows masaüstünde ATL/C++ derleme hatası olmadan
-/// çapraz platform çalışabilmesi için SharedPreferences altyapısı kullanılmıştır.
+/// NEDEN: AGENTS.md Madde 12.2 kuralı gereği token'lar düz SharedPreferences yerine
+/// Android Keystore / EncryptedSharedPreferences ile şifreli olarak saklanır.
 class SecureStorageService {
   // NEDEN: AGENTS.md madde 12 gereği anahtar adı kesinlikle 'jwt' olmalıdır.
   static const String _tokenKey = 'jwt';
   static const String _userIdKey = 'userId';
   static const String _userSignKey = 'userSign';
 
-  /// SharedPreferences örneğini asenkron alır.
-  Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
+  final FlutterSecureStorage _storage;
 
-  /// JWT token'ı hafızaya kaydeder.
+  SecureStorageService({FlutterSecureStorage? storage})
+      : _storage = storage ??
+            const FlutterSecureStorage(
+              aOptions: AndroidOptions(
+                encryptedSharedPreferences: true,
+              ),
+            );
+
+  /// JWT token'ı güvenli hafızaya kaydeder.
   Future<void> saveToken(String token) async {
-    final prefs = await _prefs;
-    await prefs.setString(_tokenKey, token);
+    await _storage.write(key: _tokenKey, value: token);
   }
 
   /// Kayıtlı JWT token'ı getirir, yoksa null döner.
   Future<String?> getToken() async {
-    final prefs = await _prefs;
-    return prefs.getString(_tokenKey);
+    return await _storage.read(key: _tokenKey);
   }
 
   /// Kullanıcının oturum bilgilerini saklar (userId ve sign).
   Future<void> saveUserMeta({required String userId, required String sign}) async {
-    final prefs = await _prefs;
-    await prefs.setString(_userIdKey, userId);
-    await prefs.setString(_userSignKey, sign);
+    await _storage.write(key: _userIdKey, value: userId);
+    await _storage.write(key: _userSignKey, value: sign);
   }
 
   /// Kayıtlı kullanıcı ID'sini getirir.
   Future<String?> getUserId() async {
-    final prefs = await _prefs;
-    return prefs.getString(_userIdKey);
+    return await _storage.read(key: _userIdKey);
   }
 
   /// Kayıtlı burç bilgisini getirir (örn: 'taurus').
   Future<String?> getUserSign() async {
-    final prefs = await _prefs;
-    return prefs.getString(_userSignKey);
+    return await _storage.read(key: _userSignKey);
   }
 
   /// Çıkış yapıldığında tüm anahtarları temizler.
   Future<void> clearAuth() async {
-    final prefs = await _prefs;
-    await prefs.remove(_tokenKey);
-    await prefs.remove(_userIdKey);
-    await prefs.remove(_userSignKey);
+    await _storage.delete(key: _tokenKey);
+    await _storage.delete(key: _userIdKey);
+    await _storage.delete(key: _userSignKey);
   }
 }

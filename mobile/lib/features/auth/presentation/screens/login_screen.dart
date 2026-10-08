@@ -56,9 +56,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       // Giriş yapıldığında root'a veya ana sayfaya dön
       Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
+      final authError = ref.read(authControllerProvider).error;
+      final errorMessage = authError != null
+          ? authError.toString().replaceFirst('Exception: ', '')
+          : 'E-posta veya şifre hatalı, lütfen kontrol et.';
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('E-posta veya şifre hatalı, lütfen kontrol et.'),
+        SnackBar(
+          content: Text(errorMessage),
           backgroundColor: AppColors.errorRed,
         ),
       );

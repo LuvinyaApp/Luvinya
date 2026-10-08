@@ -18,3 +18,12 @@
   - `scripts/verify-brain.sh` doğrulama otomasyonu yazıldı ve yeşil doğrulandı.
   - `AGENTS.md` ve `brain/README.md` yeni hafıza mimarisiyle güncellendi.
 
+## 📅 2026-10-08
+- [x] **Faz 1: Minimalist Auth, Onboarding & Güvenlik Altyapısı (`ai/flutter-auth-feature`):**
+  - **Tasarım Sistemi:** Warm Ceramic & Sage Zen renk ve editoryal tipografi sistemi (`app_colors.dart`, `app_typography.dart`, `app_theme.dart`) kuruldu.
+  - **Core & Ağ Altyapısı:** Riverpod, Dio tekil istemci, `flutter_secure_storage` (Android Keystore şifreli JWT depolama), API zarfı (`ApiResponse<T>`) ve `ApiPaths` oluşturuldu.
+  - **Auth Modülü:** `RegisterRequestDto`, `LoginRequestDto`, `AuthResponseDto`, `UserSession`, `AuthRemoteDatasource`, `AuthRepositoryImpl`, `AuthController` Clean Architecture prensipleriyle kodlandı.
+  - **Ekranlar & Akış:** `WelcomeScreen`, `LoginScreen`, `RegisterScreen` (Takvimli doğum tarihi seçici, 3 seçenekli cinsiyet seçici, göksel karşılama dialogu) ve oturum durumuna göre yönlendiren `AuthGate` hayata geçirildi.
+  - **Sözleşme & Doğrulama:** `docs/api-contract.md` güncellendi, C# `RegisterRequest` DTO'su ile mobil DTO tam senkronize edildi.
+  - **Test & CI:** `test/auth_dto_test.dart` ve `test/widget_test.dart` testleri yazıldı, GitHub Actions üzerinde APK bulut derlemesi başarıyla doğrulandı.
+

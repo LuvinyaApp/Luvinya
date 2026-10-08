@@ -35,14 +35,13 @@ C# DTO:
 
 ```csharp
 // Dosya: Dtos/Auth/RegisterRequest.cs
-// Amaç: Yeni kullanıcı kaydı, doğum bilgisi profili oluşturmak için şart.
+// Amaç: Yeni kullanıcı kaydı, doğum tarihi ve cinsiyet profili oluşturmak için şart.
 public record RegisterRequest(
     string Name,        // min 2
     string Email,       // unique
     string Password,    // min 6, BCrypt ile hashlenir
     DateOnly BirthDate, // YYYY-MM-DD
-    string? BirthTime,  // "14:30" nullable
-    string? BirthPlace
+    string Gender       // "female", "male", "other"
 );
 ```
 
@@ -54,8 +53,7 @@ Request JSON:
   "email": "merve@mail.com",
   "password": "123456",
   "birthDate": "2000-05-12",
-  "birthTime": "14:30",
-  "birthPlace": "Istanbul"
+  "gender": "female"
 }
 ```
 

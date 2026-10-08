@@ -104,9 +104,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
       _showWelcomeDialog(signName);
     } else {
+      final authError = ref.read(authControllerProvider).error;
+      final errorMessage = authError != null
+          ? authError.toString().replaceFirst('Exception: ', '')
+          : 'Kayıt oluşturulamadı, lütfen bilgileri kontrol et.';
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Kayıt oluşturulamadı, lütfen bilgileri kontrol et.'),
+        SnackBar(
+          content: Text(errorMessage),
           backgroundColor: AppColors.errorRed,
         ),
       );

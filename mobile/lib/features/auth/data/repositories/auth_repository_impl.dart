@@ -35,13 +35,9 @@ class AuthRepositoryImpl implements AuthRepository {
       final response = await remoteDatasource.register(request);
       return await _persistSession(response, userName: request.name);
     } on DioException catch (dioError) {
-      // NEDEN: Backend kapalı veya ulaşılamaz durumdaysa mock fallback devreye girer.
+      // NEDEN: Sadece sunucu kapalı veya ulaşılamaz durumdaysa mock fallback devreye girer.
+      // Sunucudan dönen doğrulama hataları (400, 409 vs.) kullanıcıya iletilmelidir.
       if (enableMockFallback && _isConnectionError(dioError)) {
-        return _simulateMockRegister(request);
-      }
-      rethrow;
-    } catch (_) {
-      if (enableMockFallback) {
         return _simulateMockRegister(request);
       }
       rethrow;
@@ -54,12 +50,8 @@ class AuthRepositoryImpl implements AuthRepository {
       final response = await remoteDatasource.login(request);
       return await _persistSession(response);
     } on DioException catch (dioError) {
+      // NEDEN: Sadece sunucu kapalı veya ulaşılamaz durumdaysa mock fallback devreye girer.
       if (enableMockFallback && _isConnectionError(dioError)) {
-        return _simulateMockLogin(request);
-      }
-      rethrow;
-    } catch (_) {
-      if (enableMockFallback) {
         return _simulateMockLogin(request);
       }
       rethrow;
