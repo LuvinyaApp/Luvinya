@@ -12,7 +12,6 @@ import '../../../../core/utils/date_formatter.dart';
 import '../controllers/auth_provider.dart';
 import '../widgets/minimal_button.dart';
 import '../widgets/minimal_text_field.dart';
-import 'email_verification_screen.dart';
 import 'login_screen.dart';
 
 /// Kullanıcı kayıt ve göksel profil oluşturma ekranı.
@@ -102,17 +101,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     setState(() => _isLoading = false);
 
     if (session != null) {
-      // NEDEN: Kayıt sonrası kullanıcı doğrudan içeri alınmaz; e-postasına
-      // gönderilen 6 haneli OTP kodunu girmesi için doğrulama ekranına yönlendirilir.
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => EmailVerificationScreen(
-            email: _emailController.text.trim(),
-            userName: _nameController.text.trim(),
-            sign: session.sign,
-          ),
-        ),
-      );
+      // NEDEN: Doğrulama adımı yok; AuthGate aktif oturumu görüp Home'a
+      // yönlendirmesi için ilk rotaya dönülür.
+      // TODO(BACKEND): verify-email eklenince EmailVerificationScreen'e yönlendirilecek.
+      Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
       final authError = ref.read(authControllerProvider).error;
       final errorMessage = authError != null

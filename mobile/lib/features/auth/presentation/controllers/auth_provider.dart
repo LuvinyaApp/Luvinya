@@ -69,10 +69,9 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
 
   /// Yeni kullanıcı kaydı oluşturur.
   ///
-  /// NEDEN: E-posta doğrulaması akışında, kayıt başarılı olduğunda doğrudan
-  /// 'state = AsyncValue.data(session)' yapılmaz, çünkü AuthGate bunu dinler ve
-  /// kullanıcıyı e-posta doğrulamadan Dashboard'a geçirir. Bunun yerine session döner,
-  /// oturum doğrulanana kadar geçici tutulur ve UI EmailVerificationScreen'e yönlendirir.
+  /// NEDEN: E-posta doğrulama backend'de olmadığı için kayıt başarılı olduğunda
+  /// oturum doğrudan aktif edilir; AuthGate dinleyip kullanıcıyı Home'a geçirir.
+  /// TODO(BACKEND): verify-email eklenince OTP ekranına yönlendirme geri gelecek.
   Future<UserSession?> register({
     required String name,
     required String email,
@@ -90,7 +89,7 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
         gender: gender,
       );
       final session = await _repository.register(request);
-      state = const AsyncValue.data(null);
+      state = AsyncValue.data(session);
       return session;
     } catch (e, st) {
       state = AsyncValue.error(e, st);
