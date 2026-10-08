@@ -15,12 +15,16 @@ final dioClientProvider = Provider<Dio>((ref) {
 });
 
 /// Tekil Dio istemcisini yapılandırıp döndürür.
-Dio createDioClient(SecureStorageService storageService) {
+///
+/// [baseUrlOverride] testlerde sahte sunucu için kullanılır.
+Dio createDioClient(SecureStorageService storageService,
+    {String? baseUrlOverride}) {
   final dio = Dio(
     BaseOptions(
-      baseUrl: ApiPaths.defaultBaseUrl,
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 10),
+      baseUrl: baseUrlOverride ?? ApiPaths.baseUrl,
+      // NEDEN: learnings.md Gotcha 4 gereği mobil ağda sonsuz bekleme yasaktır (5sn).
+      connectTimeout: const Duration(seconds: 5),
+      receiveTimeout: const Duration(seconds: 5),
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',

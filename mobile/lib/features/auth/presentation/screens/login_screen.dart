@@ -5,9 +5,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../controllers/auth_controller.dart';
+import '../controllers/auth_provider.dart';
 import '../widgets/minimal_button.dart';
 import '../widgets/minimal_text_field.dart';
 import 'register_screen.dart';
@@ -49,7 +50,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Giriş başarılı, dingin alanına hoş geldin.'),
+          content: Text(AppStrings.loginSuccess),
           backgroundColor: AppColors.sagePrimary,
         ),
       );
@@ -59,7 +60,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final authError = ref.read(authControllerProvider).error;
       final errorMessage = authError != null
           ? authError.toString().replaceFirst('Exception: ', '')
-          : 'E-posta veya şifre hatalı, lütfen kontrol et.';
+          : AppStrings.loginErrorFallback;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -90,12 +91,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: [
                 // Başlıklar
                 Text(
-                  'Yeniden Hoş Geldin',
+                  AppStrings.loginTitle,
                   style: AppTypography.displayMedium,
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Dingin alanına güvenle giriş yap.',
+                  AppStrings.loginSubtitle,
                   style: AppTypography.bodySmall,
                 ),
                 const SizedBox(height: 32),
@@ -118,8 +119,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Column(
                     children: [
                       MinimalTextField(
-                        label: 'E-posta Adresi',
-                        hint: 'ornek@email.com',
+                        label: AppStrings.emailLabel,
+                        hint: AppStrings.emailHint,
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
                         validator: (value) {
@@ -134,8 +135,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 16),
                       MinimalTextField(
-                        label: 'Şifre',
-                        hint: '••••••••',
+                        label: AppStrings.passwordLabel,
+                        hint: AppStrings.passwordHint,
                         controller: _passwordController,
                         isPassword: true,
                         validator: (value) {
@@ -157,7 +158,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           onPressed: () {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('Şifre sıfırlama bağlantısı e-postana gönderildi.'),
+                                content: Text(AppStrings.forgotPasswordInfo),
                               ),
                             );
                           },
@@ -167,7 +168,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           child: Text(
-                            'Şifremi unuttum?',
+                            AppStrings.forgotPassword,
                             style: AppTypography.bodySmall.copyWith(
                               color: AppColors.sagePrimary,
                               fontWeight: FontWeight.w500,
@@ -179,7 +180,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                       // Giriş Butonu
                       MinimalButton(
-                        text: 'Giriş Yap',
+                        text: AppStrings.loginButton,
                         isLoading: _isLoading,
                         onPressed: _handleLogin,
                       ),
@@ -194,7 +195,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Henüz bir hesabın yok mu? ',
+                        AppStrings.noAccountYet,
                         style: AppTypography.bodySmall,
                       ),
                       GestureDetector(
@@ -206,7 +207,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           );
                         },
                         child: Text(
-                          'Hemen Kaydol',
+                          AppStrings.registerNow,
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.sagePrimary,
                             fontWeight: FontWeight.w600,

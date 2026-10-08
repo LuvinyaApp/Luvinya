@@ -1,11 +1,12 @@
-// Dosya: lib/features/auth/presentation/controllers/email_verification_controller.dart
+// Dosya: lib/features/auth/presentation/controllers/email_verification_provider.dart
 // Amaç: E-posta doğrulama OTP ekranı durumunu (Geri sayım sayacı, kod kontrolü, tekrar gönderim) yönetir.
 // Backend bağı: POST /api/auth/verify-email & POST /api/auth/resend-code
 // Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.
 
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'auth_controller.dart';
+import '../../../../core/constants/app_strings.dart';
+import 'auth_provider.dart';
 
 /// E-posta doğrulama ekranı durum modeli.
 class EmailVerificationState {
@@ -94,9 +95,10 @@ class EmailVerificationController extends StateNotifier<EmailVerificationState> 
     String? userName,
   }) async {
     final cleanCode = code.trim();
+    // NEDEN: Backend 6 hane bekler, eksik kodla ağ isteği atılmaz.
     if (cleanCode.length != 6) {
       state = state.copyWith(
-        errorMessage: 'Lütfen 6 haneli kodu eksiksiz gir.',
+        errorMessage: AppStrings.codeIncomplete,
       );
       return false;
     }
@@ -115,7 +117,7 @@ class EmailVerificationController extends StateNotifier<EmailVerificationState> 
     } else {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Doğrulama kodu geçersiz veya süresi dolmuş.',
+        errorMessage: AppStrings.codeInvalid,
       );
       return false;
     }
@@ -132,13 +134,13 @@ class EmailVerificationController extends StateNotifier<EmailVerificationState> 
     if (success) {
       state = state.copyWith(
         isResending: false,
-        infoMessage: 'Yeni doğrulama kodu e-postana gönderildi.',
+        infoMessage: AppStrings.codeResent,
       );
       startCountdown(60);
     } else {
       state = state.copyWith(
         isResending: false,
-        errorMessage: 'Kod tekrar gönderilemedi. Lütfen biraz bekleyip tekrar dene.',
+        errorMessage: AppStrings.codeResendFail,
       );
     }
   }

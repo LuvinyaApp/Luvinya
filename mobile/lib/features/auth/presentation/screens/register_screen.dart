@@ -5,10 +5,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../controllers/auth_controller.dart';
+import '../../../../core/utils/date_formatter.dart';
+import '../controllers/auth_provider.dart';
 import '../widgets/minimal_button.dart';
 import '../widgets/minimal_text_field.dart';
 import 'email_verification_screen.dart';
@@ -68,7 +69,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (picked != null) {
       setState(() {
         _selectedDate = picked;
-        _birthDateController.text = DateFormat('yyyy-MM-dd').format(picked);
+        // NEDEN: Sözleşme tarihi YYYY-MM-DD ister, tek formatlayıcıdan geçer.
+        _birthDateController.text = DateFormatter.toApiDay(picked);
       });
     }
   }
@@ -79,7 +81,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (_selectedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Lütfen doğum tarihini seç.'),
+          content: Text(AppStrings.birthDateRequired),
           backgroundColor: AppColors.errorRed,
         ),
       );
@@ -115,7 +117,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       final authError = ref.read(authControllerProvider).error;
       final errorMessage = authError != null
           ? authError.toString().replaceFirst('Exception: ', '')
-          : 'Kayıt oluşturulamadı, lütfen bilgileri kontrol et.';
+          : AppStrings.registerErrorFallback;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -145,12 +147,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Profilini Oluştur',
+                  AppStrings.registerTitle,
                   style: AppTypography.displayMedium,
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Gökyüzü ritmini seninle eşleştirelim.',
+                  AppStrings.registerSubtitle,
                   style: AppTypography.bodySmall,
                 ),
                 const SizedBox(height: 24),
@@ -174,8 +176,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       MinimalTextField(
-                        label: 'Adın / Nasıl seslenelim?',
-                        hint: 'Örn: Merve',
+                        label: AppStrings.nameLabel,
+                        hint: AppStrings.nameHint,
                         controller: _nameController,
                         validator: (val) {
                           if (val == null || val.trim().length < 2) {
@@ -186,8 +188,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       const SizedBox(height: 14),
                       MinimalTextField(
-                        label: 'E-posta Adresi',
-                        hint: 'ornek@email.com',
+                        label: AppStrings.emailLabel,
+                        hint: AppStrings.emailHint,
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
                         validator: (val) {
@@ -199,8 +201,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       const SizedBox(height: 14),
                       MinimalTextField(
-                        label: 'Şifre',
-                        hint: '••••••••',
+                        label: AppStrings.passwordLabel,
+                        hint: AppStrings.passwordHint,
                         controller: _passwordController,
                         isPassword: true,
                         validator: (val) {
@@ -216,7 +218,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       const Divider(color: AppColors.borderSoft, height: 1),
                       const SizedBox(height: 16),
                       Text(
-                        'GÖKSEL PROFİL',
+                        AppStrings.celestialProfile,
                         style: AppTypography.labelUppercase.copyWith(
                           color: AppColors.sagePrimary,
                           fontSize: 10,
@@ -226,8 +228,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                       // Doğum Tarihi (Takvim Seçici)
                       MinimalTextField(
-                        label: 'Doğum Tarihi *',
-                        hint: 'YYYY-MM-DD (Seçmek için dokun)',
+                        label: AppStrings.birthDateLabel,
+                        hint: AppStrings.birthDateHint,
                         controller: _birthDateController,
                         readOnly: true,
                         onTap: _selectBirthDate,
@@ -247,7 +249,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                       // Cinsiyet Seçimi
                       Text(
-                        'CİNSİYET *',
+                        AppStrings.genderLabel,
                         style: AppTypography.labelUppercase.copyWith(
                           color: AppColors.sagePrimary,
                           fontSize: 10,
@@ -259,7 +261,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                       // Kayıt Butonu
                       MinimalButton(
-                        text: 'Yolculuğa Başla',
+                        text: AppStrings.startJourney,
                         isLoading: _isLoading,
                         onPressed: _handleRegister,
                       ),
@@ -274,7 +276,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Zaten bir hesabın var mı? ',
+                        AppStrings.haveAccount,
                         style: AppTypography.bodySmall,
                       ),
                       GestureDetector(
@@ -286,7 +288,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           );
                         },
                         child: Text(
-                          'Giriş Yap',
+                          AppStrings.loginLink,
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.sagePrimary,
                             fontWeight: FontWeight.w600,

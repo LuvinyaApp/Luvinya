@@ -35,12 +35,16 @@ class OtpCodeInput extends StatefulWidget {
 class OtpCodeInputState extends State<OtpCodeInput> {
   late final List<TextEditingController> _controllers;
   late final List<FocusNode> _focusNodes;
+  late final List<FocusNode> _keyListenerNodes;
 
   @override
   void initState() {
     super.initState();
     _controllers = List.generate(widget.length, (_) => TextEditingController());
     _focusNodes = List.generate(widget.length, (_) => FocusNode());
+    // NEDEN: build() içinde FocusNode yaratmak her rebuild'de leak yapar, kutu başına tek kez yaratılır.
+    _keyListenerNodes =
+        List.generate(widget.length, (_) => FocusNode(skipTraversal: true));
   }
 
   @override
@@ -49,6 +53,9 @@ class OtpCodeInputState extends State<OtpCodeInput> {
       controller.dispose();
     }
     for (final node in _focusNodes) {
+      node.dispose();
+    }
+    for (final node in _keyListenerNodes) {
       node.dispose();
     }
     super.dispose();
@@ -143,7 +150,7 @@ class OtpCodeInputState extends State<OtpCodeInput> {
       width: 46,
       height: 56,
       child: KeyboardListener(
-        focusNode: FocusNode(skipTraversal: true),
+        focusNode: _keyListenerNodes[index],
         onKeyEvent: (event) => _handleKeyEvent(index, event),
         child: AnimatedBuilder(
           animation: focusNode,

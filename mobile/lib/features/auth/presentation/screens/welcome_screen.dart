@@ -4,6 +4,7 @@
 // Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.
 
 import 'package:flutter/material.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../widgets/line_art_moon.dart';
@@ -33,12 +34,12 @@ class WelcomeScreen extends StatelessWidget {
                   const LineArtMoon(size: 44),
                   const SizedBox(height: 20),
                   Text(
-                    'Luvinya',
+                    AppStrings.welcomeTitle,
                     style: AppTypography.displayLarge,
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'MODERN YAŞAM İÇİN İÇSEL REHBERLİK',
+                    AppStrings.welcomeSubtitle,
                     style: AppTypography.labelUppercase,
                     textAlign: TextAlign.center,
                   ),
@@ -64,7 +65,7 @@ class WelcomeScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      '"Bedenin ritmiyle gökyüzünün dengesi buluştuğunda, içsel dinginlik başlar."',
+                      AppStrings.welcomeQuote,
                       style: AppTypography.quoteItalic,
                       textAlign: TextAlign.center,
                     ),
@@ -76,7 +77,7 @@ class WelcomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'ASTROLOJİ • YİN-YANG • YOGA • I CHING',
+                      AppStrings.welcomeModules,
                       style: AppTypography.labelUppercase.copyWith(
                         fontSize: 10,
                         letterSpacing: 1.4,
@@ -91,7 +92,7 @@ class WelcomeScreen extends StatelessWidget {
               Column(
                 children: [
                   MinimalButton(
-                    text: 'Yolculuğa Başla',
+                    text: AppStrings.startJourney,
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -102,7 +103,7 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   MinimalButton(
-                    text: 'Zaten bir hesabım var',
+                    text: AppStrings.alreadyHaveAccount,
                     variant: MinimalButtonVariant.outlined,
                     onPressed: () {
                       Navigator.of(context).push(

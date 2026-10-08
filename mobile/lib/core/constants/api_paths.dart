@@ -10,6 +10,15 @@ abstract final class ApiPaths {
   // NEDEN: Android emulator yerel makineye 10.0.2.2 IP adresi üzerinden erişir.
   static const String defaultBaseUrl = 'http://10.0.2.2:5000/api';
 
+  /// Aktif base URL.
+  ///
+  /// NEDEN: learnings.md Gotcha 3 gereği fiziksel cihazda 10.0.2.2 çalışmaz.
+  /// `--dart-define=API_BASE_URL=http://192.168.1.X:5000/api` ile ezilebilir.
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: defaultBaseUrl,
+  );
+
   // Auth uç noktaları
   static const String register = '/auth/register';
   static const String login = '/auth/login';
