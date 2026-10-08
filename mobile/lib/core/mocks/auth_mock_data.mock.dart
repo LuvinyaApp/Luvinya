@@ -12,14 +12,14 @@ import '../../features/auth/domain/entities/user_session.dart';
 
 /// Sözleşmeye uygun sahte auth yanıtları.
 ///
-/// NEDEN: Backend kapalıyken UI akışı (kayıt -> OTP -> giriş) cihazda test
+/// NEDEN: Backend kapalıyken UI akışı (kayıt -> giriş) cihazda test
 /// edilebilsin diye gerçek DTO şekliyle sahte veri üretilir. Asla gerçek
 /// içerik sanılmaz, sadece akış testi içindir.
 abstract final class AuthMockData {
   static const mockUserId = 'mock-user-uuid-1234';
   static const mockVerifiedUserId = 'mock-verified-user-1234';
 
-  /// Sahte kayıt yanıtı üretir (token kalıcı yazılmaz, OTP beklenir).
+  /// Sahte kayıt yanıtı üretir (doğrulama yok, doğrudan oturum varsayılır).
   static UserSession mockRegister(RegisterRequestDto request) {
     return UserSession(
       userId: mockUserId,

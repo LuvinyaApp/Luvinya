@@ -21,7 +21,10 @@ import '../models/verify_email_request_dto.dart';
 /// NEDEN: Backend henüz yerelde veya sunucuda aktif değilken uygulamanın test
 /// edilebilmesi için 'Contract-Ready Mock Fallback' deseni uygulanmıştır.
 /// Sahte veri üretimi [AuthMockData] içinde izole edilmiştir.
+/// NEDEN: E-posta doğrulama backend'de henüz yok, kayıt akışı doğrulamasız
+/// doğrudan oturum açar (EmailVerificationScreen devre dışı).
 /// TODO(BACKEND): API canlanınca enableMockFallback varsayılanı false yapılıp mock dosyası silinecek.
+/// TODO(BACKEND): verify-email/resend-code backend'e eklenince OTP adımı geri getirilecek.
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDatasource remoteDatasource;
   final SecureStorageService storageService;
@@ -45,14 +48,9 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<UserSession> register(RegisterRequestDto request) async {
     try {
       final response = await remoteDatasource.register(request);
-      // NEDEN: E-posta doğrulaması tamamlanmadan token cihaza kalıcı kaydedilmez.
-      // Token kaydı yalnızca verifyEmail aşamasında gerçekleşir.
-      return UserSession(
-        userId: response.userId,
-        token: response.token,
-        sign: response.sign,
-        name: request.name,
-      );
+      // NEDEN: E-posta doğrulama backend'de yok, kayıt sonrası oturum
+      // doğrudan kalıcı yazılır ve kullanıcı ana ekrana alınır.
+      return await _persistSession(response, userName: request.name);
     } on DioException catch (dioError) {
       // NEDEN: Sadece sunucu kapalı veya ulaşılamaz durumdaysa mock fallback devreye girer.
       // Sunucudan dönen doğrulama hataları (400, 409 vs.) kullanıcıya iletilmelidir.
@@ -156,8 +154,14 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<UserSession> _simulateMockRegister(RegisterRequestDto request) async {
     // NEDEN: 600ms yapay gecikme gerçekçi UI yükleme hissi verir.
     await Future.delayed(const Duration(milliseconds: 600));
-    // NEDEN: Sahte veri üretimi izole mock dosyasındadır, burada hesap yapılmaz.
-    return AuthMockData.mockRegister(request);
+    // NEDEN: Doğrulama adımı yok, sahte oturum doğrudan kalıcı yazılır.
+    final session = AuthMockData.mockRegister(request);
+    await storageService.saveToken(session.token);
+    await storageService.saveUserMeta(
+      userId: session.userId,
+      sign: session.sign,
+    );
+    return session;
   }
 
   /// Backend hazır olana kadar offline test için simüle edilmiş giriş.

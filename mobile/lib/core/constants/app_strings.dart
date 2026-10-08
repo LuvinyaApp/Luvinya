@@ -79,4 +79,30 @@ abstract final class AppStrings {
   static const String homeComingSoon =
       'Burç yorumları ve Yin-Yang enerji dengesi modülleri hazırlanıyor.';
   static const String logout = 'Oturumu Kapat';
+
+  // Günlük burç
+  static const String horoscopeTitle = 'Günlük Burç';
+  static const String horoscopeEmpty = 'Bugünkü yorum henüz hazır değil.';
+  static const String horoscopeScore = 'Gün skoru';
+  static const String horoscopeLuckyColor = 'Uğurlu renk';
+  static const String horoscopeLuckyNumber = 'Uğurlu sayı';
+
+  // Enerji dengesi
+  static const String energyTitle = 'Enerji Dengesi';
+  static const String energyEmpty = 'Bugünkü enerji verisi bulunamadı.';
+  static const String energyYin = 'Yin';
+  static const String energyYang = 'Yang';
+  static const String energyTipBalanced = 'dengeli';
+
+  // I Ching
+  static const String ichingTitle = 'I Ching';
+  static const String ichingHint = 'Sorunu yaz (örn: Bugün önemli kararı vermeli miyim?)';
+  static const String ichingCast = 'Sikke At';
+  static const String ichingEmpty = 'Henüz kehanet çekilmedi, sorunu yazıp sikke at.';
+  static const String ichingQuestionRequired = 'Lütfen önce sorunu yaz.';
+
+  // Yoga
+  static const String yogaTitle = 'Yoga Akışları';
+  static const String yogaEmpty = 'Bu ruh haline uygun seans bulunamadı.';
+  static const String yogaNoVideo = 'Video yok';
 }
