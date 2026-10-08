@@ -9,6 +9,8 @@ import '../../../../core/storage/secure_storage_service.dart';
 import '../../data/datasources/auth_remote_datasource.dart';
 import '../../data/models/login_request_dto.dart';
 import '../../data/models/register_request_dto.dart';
+import '../../data/models/resend_code_request_dto.dart';
+import '../../data/models/verify_email_request_dto.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/entities/user_session.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -66,7 +68,12 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
   }
 
   /// Yeni kullanıcı kaydı oluşturur.
-  Future<bool> register({
+  ///
+  /// NEDEN: E-posta doğrulaması akışında, kayıt başarılı olduğunda doğrudan
+  /// 'state = AsyncValue.data(session)' yapılmaz, çünkü AuthGate bunu dinler ve
+  /// kullanıcıyı e-posta doğrulamadan Dashboard'a geçirir. Bunun yerine session döner,
+  /// oturum doğrulanana kadar geçici tutulur ve UI EmailVerificationScreen'e yönlendirir.
+  Future<UserSession?> register({
     required String name,
     required String email,
     required String password,
@@ -83,10 +90,39 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
         gender: gender,
       );
       final session = await _repository.register(request);
+      state = const AsyncValue.data(null);
+      return session;
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+      return null;
+    }
+  }
+
+  /// E-posta doğrulama kodunu (OTP) onaylar ve aktif oturumu başlatır.
+  Future<bool> verifyEmail({
+    required String email,
+    required String code,
+    String? userName,
+  }) async {
+    state = const AsyncValue.loading();
+    try {
+      final request = VerifyEmailRequestDto(email: email, code: code);
+      final session = await _repository.verifyEmail(request, userName: userName);
       state = AsyncValue.data(session);
       return true;
     } catch (e, st) {
       state = AsyncValue.error(e, st);
+      return false;
+    }
+  }
+
+  /// Doğrulama kodunu tekrar e-postaya gönderir.
+  Future<bool> resendVerificationCode(String email) async {
+    try {
+      final request = ResendCodeRequestDto(email: email);
+      await _repository.resendVerificationCode(request);
+      return true;
+    } catch (e) {
       return false;
     }
   }

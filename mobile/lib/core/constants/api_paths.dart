@@ -13,6 +13,8 @@ abstract final class ApiPaths {
   // Auth uç noktaları
   static const String register = '/auth/register';
   static const String login = '/auth/login';
+  static const String verifyEmail = '/auth/verify-email';
+  static const String resendVerificationCode = '/auth/resend-code';
 
   // Astroloji & Burç
   static const String dailyHoroscope = '/horoscope/daily';

@@ -1,23 +1,27 @@
 # Aktif Üzerinde Çalışılan Görev (In Progress)
 
-## 🎯 Mevcut Sprint: Minimalist Auth & Onboarding Doğrulama, PR ve İnceleme (Faz 1 Sonu)
+## 🎯 Mevcut Sprint: Kayıt Sonrası E-Posta Doğrulama Kodu (OTP) Ekranı ve Akışı
 
 - **Sorumlu:** AI Agent (Frontend Lead) & Winterus20
 - **Dal:** `ai/flutter-auth-feature`
-- **Başlangıç:** 2026-10-07
-- **Durum:** Güvenlik ve Sözleşme İyileştirmeleri Tamamlandı / PR Aşaması
+- **Başlangıç:** 2026-10-08
+- **Durum:** Geliştirme Devam Ediyor
 
 ### 📋 Tamamlanan Adımlar
-- [x] `mobile/pubspec.yaml` içine temel paketlerin eklenmesi (`flutter_riverpod`, `dio`, `flutter_secure_storage`, `intl`, `google_fonts`).
-- [x] `lib/core/` temel mimarisinin kurulması (`AppColors`, `AppTypography`, `AppTheme`, `ApiPaths`, `DioClient`, `SecureStorageService`).
-- [x] `lib/features/auth/` dikey diliminin kodlanması (`RegisterRequestDto`, `LoginRequestDto`, `AuthResponseDto`, `UserSession`, `AuthRemoteDatasource`, `AuthRepositoryImpl`, `AuthController`).
-- [x] Warm Ceramic & Sage Zen minimalist ekranlarının kodlanması (`WelcomeScreen`, `LoginScreen`, `RegisterScreen`, `AuthGate`).
-- [x] DTO unit testlerinin yazılması (`test/auth_dto_test.dart`) ve `main.dart` entegrasyonu.
-- [x] `flutter_secure_storage` donanımsal şifreli depolamaya geçiş ve `docs/api-contract.md` tam senkronizasyonu.
-- [x] `./scripts/verify-brain.sh` ile hafıza bankası ve kural denetimi çalıştırıldı.
+- [x] Mimari ve UX planı hazırlandı (`email_verification_plan.md`).
+- [x] Kullanıcı gereksinimleri ve onay süreci tamamlandı.
+- [x] `docs/api-contract.md` içine `POST /api/auth/verify-email` ve `POST /api/auth/resend-code` C# DTO'ları ve şablonları eklendi.
+- [x] `mobile/lib/core/constants/api_paths.dart` içine yeni uç noktalar eklendi.
+- [x] Data katmanı: `VerifyEmailRequestDto`, `ResendCodeRequestDto`, `AuthRemoteDatasource` ve `AuthRepositoryImpl` (Contract-Ready Mock Fallback) kodlandı.
+- [x] Domain katmanı: `AuthRepository` arayüzü güncellendi.
+- [x] Presentation katmanı: `OtpCodeInput` widget'ı, `EmailVerificationController` (Timer & state) ve `EmailVerificationScreen` kodlandı.
+- [x] `RegisterScreen` kayıt sonrası oturumu askıya alıp e-posta doğrulama ekranına yönlendirme akışına bağlandı.
+- [x] `test/email_verification_test.dart` birim testleri yazıldı.
+- [x] `brain/mocks/` altına `auth_verify_email_response.json` ve `auth_resend_code_response.json` eklendi.
+- [x] `./scripts/verify-brain.sh` ile doğrulama başarıyla tamamlandı.
 
 ### ⏭️ Kalan Adımlar
 - [ ] Değişiklikleri Conventional Commit ile kaydetme ve `origin ai/flutter-auth-feature` dalına pushlama.
-- [ ] GitHub Actions APK derlemesi doğrulaması.
+- [ ] GitHub Actions CI hattı üzerinden APK derlemesini doğrulama.
 - [ ] `gh pr create` ile PR oluşturma.
 

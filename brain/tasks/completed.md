@@ -26,4 +26,10 @@
   - **Ekranlar & Akış:** `WelcomeScreen`, `LoginScreen`, `RegisterScreen` (Takvimli doğum tarihi seçici, 3 seçenekli cinsiyet seçici, göksel karşılama dialogu) ve oturum durumuna göre yönlendiren `AuthGate` hayata geçirildi.
   - **Sözleşme & Doğrulama:** `docs/api-contract.md` güncellendi, C# `RegisterRequest` DTO'su ile mobil DTO tam senkronize edildi.
   - **Test & CI:** `test/auth_dto_test.dart` ve `test/widget_test.dart` testleri yazıldı, GitHub Actions üzerinde APK bulut derlemesi başarıyla doğrulandı.
+- [x] **Kayıt Sonrası E-Posta Doğrulama Kodu (OTP) Ekranı ve Akışı (`ai/flutter-auth-feature`):**
+  - **Sözleşme & Mocks:** `docs/api-contract.md` içine `POST /api/auth/verify-email` ve `POST /api/auth/resend-code` eklendi, `brain/mocks/` altına mock şablonları yerleştirildi.
+  - **Data & Domain:** `VerifyEmailRequestDto`, `ResendCodeRequestDto`, `AuthRemoteDatasource`, `AuthRepository` ve `AuthRepositoryImpl` (Contract-Ready Mock Fallback ile) kodlandı.
+  - **Presentation:** 6 haneli taktil `OtpCodeInput` (otomatik odak ilerletme, backspace ile geri silme ve tek hamlede panodan yapıştırma desteği), 60 saniyelik geri sayım sayacı ve durum yöneticisi `EmailVerificationController` ile editoryal `EmailVerificationScreen` kodlandı.
+  - **Navigasyon & Güvenlik:** `RegisterScreen` kayıt sonrasında oturumu bekletip kullanıcıyı doğrudan e-posta doğrulama ekranına yönlendirdi. Token yalnızca doğrulama başarılı olunca `flutter_secure_storage`'a yazıldı.
+  - **Test & Doğrulama:** `test/email_verification_test.dart` birim testleri yazıldı, `./scripts/verify-brain.sh` sıfır hata/uyarı ile doğrulandı.
 

@@ -9,6 +9,8 @@ import '../../../../core/network/api_response.dart';
 import '../models/auth_response_dto.dart';
 import '../models/login_request_dto.dart';
 import '../models/register_request_dto.dart';
+import '../models/resend_code_request_dto.dart';
+import '../models/verify_email_request_dto.dart';
 
 /// Uzak backend sunucusuna HTTP istekleri atan veri kaynağı.
 class AuthRemoteDatasource {
@@ -53,4 +55,41 @@ class AuthRemoteDatasource {
 
     throw Exception(apiResponse.message ?? 'Giriş işlemi başarısız oldu.');
   }
+
+  /// E-posta doğrulama kodu (OTP) kontrol isteği atar.
+  Future<AuthResponseDto> verifyEmail(VerifyEmailRequestDto request) async {
+    final response = await _dio.post(
+      ApiPaths.verifyEmail,
+      data: request.toJson(),
+    );
+
+    final apiResponse = ApiResponse.fromJson(
+      response.data as Map<String, dynamic>,
+      (data) => AuthResponseDto.fromJson(data as Map<String, dynamic>),
+    );
+
+    if (apiResponse.success && apiResponse.data != null) {
+      return apiResponse.data!;
+    }
+
+    throw Exception(apiResponse.message ?? 'E-posta doğrulama başarısız oldu.');
+  }
+
+  /// Doğrulama kodunu tekrar gönderme isteği atar.
+  Future<void> resendVerificationCode(ResendCodeRequestDto request) async {
+    final response = await _dio.post(
+      ApiPaths.resendVerificationCode,
+      data: request.toJson(),
+    );
+
+    final apiResponse = ApiResponse.fromJson(
+      response.data as Map<String, dynamic>,
+      (data) => data,
+    );
+
+    if (!apiResponse.success) {
+      throw Exception(apiResponse.message ?? 'Kod tekrar gönderilemedi.');
+    }
+  }
 }
+

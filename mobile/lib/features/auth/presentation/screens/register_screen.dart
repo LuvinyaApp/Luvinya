@@ -11,6 +11,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/minimal_button.dart';
 import '../widgets/minimal_text_field.dart';
+import 'email_verification_screen.dart';
 import 'login_screen.dart';
 
 /// Kullanıcı kayıt ve göksel profil oluşturma ekranı.
@@ -87,7 +88,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     setState(() => _isLoading = true);
 
-    final success = await ref.read(authControllerProvider.notifier).register(
+    final session = await ref.read(authControllerProvider.notifier).register(
           name: _nameController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text,
@@ -98,11 +99,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    if (success) {
-      final session = ref.read(authControllerProvider).value;
-      final signName = session?.sign.toUpperCase() ?? 'BOĞA';
-
-      _showWelcomeDialog(signName);
+    if (session != null) {
+      // NEDEN: Kayıt sonrası kullanıcı doğrudan içeri alınmaz; e-postasına
+      // gönderilen 6 haneli OTP kodunu girmesi için doğrulama ekranına yönlendirilir.
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => EmailVerificationScreen(
+            email: _emailController.text.trim(),
+            userName: _nameController.text.trim(),
+            sign: session.sign,
+          ),
+        ),
+      );
     } else {
       final authError = ref.read(authControllerProvider).error;
       final errorMessage = authError != null
@@ -116,62 +124,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ),
       );
     }
-  }
-
-  /// Kayıt başarılı olduğunda kullanıcıyı burcuyla karşılayan zarif dialog.
-  void _showWelcomeDialog(String sign) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogCtx) {
-        return AlertDialog(
-          backgroundColor: AppColors.surfaceWhite,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          contentPadding: const EdgeInsets.all(28),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: const BoxDecoration(
-                  color: AppColors.sageSubtle,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.auto_awesome,
-                  color: AppColors.sagePrimary,
-                  size: 26,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Aramıza Hoş Geldin',
-                style: AppTypography.displayMedium.copyWith(fontSize: 24),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Göksel enerjin hesaplandı.\nGüneş Burcun: $sign ✦',
-                style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.sagePrimary,
-                  fontWeight: FontWeight.w600,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              MinimalButton(
-                text: 'Yolculuğa Başla',
-                onPressed: () {
-                  Navigator.of(dialogCtx).pop();
-                  Navigator.of(context).popUntil((route) => route.isFirst);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 
   @override

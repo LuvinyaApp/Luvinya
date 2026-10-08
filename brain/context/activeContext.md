@@ -5,24 +5,28 @@
 ---
 
 ## 🎯 Şu Anki Aktif Odak
-- **Faz / Konu:** Minimalist Auth & Onboarding (Giriş, Kayıt ve Karşılama) Tamamlandı
+- **Faz / Konu:** Kayıt Sonrası E-Posta Doğrulama Kodu (OTP) Akışı ve Ekranı Geliştirme
 - **Aktif Dal:** `ai/flutter-auth-feature`
-- **Sırada:** Git Commit, Uzak Depoya Push, GitHub Actions CI Derlemesi ve PR Süreci
+- **Sırada:** API Sözleşmesi Güncellemesi, DTO'lar, OTP UI Bileşenleri, Geri Sayım Sayacı ve Mock Fallback
 - **Aktif Çalışılan Dosyalar:**
-  - `mobile/pubspec.yaml`
-  - `mobile/lib/core/theme/*`
-  - `mobile/lib/core/network/*`
-  - `mobile/lib/core/storage/*`
-  - `mobile/lib/features/auth/**/*`
-  - `mobile/lib/main.dart`
-  - `mobile/test/auth_dto_test.dart`
+  - `docs/api-contract.md`
+  - `mobile/lib/core/constants/api_paths.dart`
+  - `mobile/lib/features/auth/data/models/*`
+  - `mobile/lib/features/auth/data/datasources/auth_remote_datasource.dart`
+  - `mobile/lib/features/auth/data/repositories/auth_repository_impl.dart`
+  - `mobile/lib/features/auth/domain/repositories/auth_repository.dart`
+  - `mobile/lib/features/auth/presentation/controllers/*`
+  - `mobile/lib/features/auth/presentation/screens/email_verification_screen.dart`
+  - `mobile/lib/features/auth/presentation/screens/register_screen.dart`
+  - `mobile/lib/features/auth/presentation/widgets/otp_code_input.dart`
+  - `mobile/test/email_verification_test.dart`
 
 ---
 
 ## 🕒 Son 3 Adımda Ne Yapıldı?
-1. **Güvenlik Standardı Tamamlandı:** `flutter_secure_storage` entegre edilerek JWT token Android Keystore (encryptedSharedPreferences) güvenliğine geçirildi ([AGENTS.md](file:///data/data/com.termux/files/home/luvinya/AGENTS.md) Madde 12.2).
-2. **Sözleşme Senkronizasyonu:** `docs/api-contract.md` üzerindeki C# `RegisterRequest` DTO'su ve JSON örneği `gender` alanı ile tam uyumlu hale getirildi.
-3. **Hata Yönetimi ve Repository İyileştirmesi:** `AuthRepositoryImpl` içindeki fallback mantığı sadece bağlantı hatalarıyla sınırlandırıldı; sunucudan dönen gerçek hata mesajlarının UI formlarında dinamik gösterimi sağlandı.
+1. **E-Posta Doğrulama Sözleşmesi ve DTO'lar Tamamlandı:** `docs/api-contract.md` içine `POST /api/auth/verify-email` ve `POST /api/auth/resend-code` eklendi, DTO modelleri ve `AuthRepository` katmanları hazırlandı.
+2. **OTP Ekranı ve Widget'ları Kodlandı:** 6 haneli `OtpCodeInput` (otomatik odak, geri silme, pano yapıştırma), 60 saniyelik geri sayımlı `EmailVerificationController` ve `EmailVerificationScreen` Warm Ceramic & Zen dilinde tamamlandı.
+3. **Akış Entegrasyonu & Testler:** `RegisterScreen` kayıt sonrası doğrudan e-posta doğrulama ekranına yönlendirildi; DTO ve controller testleri `test/email_verification_test.dart` içine yazıldı ve `./scripts/verify-brain.sh` ile başarıyla doğrulandı.
 
 ---
 

@@ -11,6 +11,8 @@ import '../datasources/auth_remote_datasource.dart';
 import '../models/auth_response_dto.dart';
 import '../models/login_request_dto.dart';
 import '../models/register_request_dto.dart';
+import '../models/resend_code_request_dto.dart';
+import '../models/verify_email_request_dto.dart';
 
 /// Kimlik doğrulama repository uygulaması.
 ///
@@ -33,7 +35,14 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<UserSession> register(RegisterRequestDto request) async {
     try {
       final response = await remoteDatasource.register(request);
-      return await _persistSession(response, userName: request.name);
+      // NEDEN: E-posta doğrulaması tamamlanmadan token cihaza kalıcı kaydedilmez.
+      // Token kaydı yalnızca verifyEmail aşamasında gerçekleşir.
+      return UserSession(
+        userId: response.userId,
+        token: response.token,
+        sign: response.sign,
+        name: request.name,
+      );
     } on DioException catch (dioError) {
       // NEDEN: Sadece sunucu kapalı veya ulaşılamaz durumdaysa mock fallback devreye girer.
       // Sunucudan dönen doğrulama hataları (400, 409 vs.) kullanıcıya iletilmelidir.
@@ -53,6 +62,37 @@ class AuthRepositoryImpl implements AuthRepository {
       // NEDEN: Sadece sunucu kapalı veya ulaşılamaz durumdaysa mock fallback devreye girer.
       if (enableMockFallback && _isConnectionError(dioError)) {
         return _simulateMockLogin(request);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<UserSession> verifyEmail(
+    VerifyEmailRequestDto request, {
+    String? userName,
+  }) async {
+    try {
+      final response = await remoteDatasource.verifyEmail(request);
+      return await _persistSession(response, userName: userName);
+    } on DioException catch (dioError) {
+      // NEDEN: Sadece sunucu kapalı veya ulaşılamaz durumdaysa mock fallback devreye girer.
+      if (enableMockFallback && _isConnectionError(dioError)) {
+        return _simulateMockVerifyEmail(request, userName: userName);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> resendVerificationCode(ResendCodeRequestDto request) async {
+    try {
+      await remoteDatasource.resendVerificationCode(request);
+    } on DioException catch (dioError) {
+      // NEDEN: Sadece sunucu kapalıysa mock fallback simülasyonu çalışır.
+      if (enableMockFallback && _isConnectionError(dioError)) {
+        await Future.delayed(const Duration(milliseconds: 500));
+        return;
       }
       rethrow;
     }
@@ -108,13 +148,13 @@ class AuthRepositoryImpl implements AuthRepository {
     await Future.delayed(const Duration(milliseconds: 600));
 
     final calculatedSign = _calculateSignFromBirthDate(request.birthDate);
-    final mockDto = AuthResponseDto(
+    // NEDEN: Mock modunda kayıt sonrası kalıcı depolama yapılmaz, e-posta doğrulanana kadar geçici tutulur.
+    return UserSession(
       userId: 'mock-user-uuid-1234',
-      token: 'mock.jwt.token.eyJhbGciOiJIUzI1NiIsIn...',
+      token: 'mock.jwt.temp.token',
       sign: calculatedSign,
+      name: request.name,
     );
-
-    return _persistSession(mockDto, userName: request.name);
   }
 
   /// Backend hazır olana kadar offline test için simüle edilmiş giriş.
@@ -128,6 +168,28 @@ class AuthRepositoryImpl implements AuthRepository {
     );
 
     return _persistSession(mockDto);
+  }
+
+  /// Backend hazır olana kadar offline test için simüle edilmiş e-posta doğrulama.
+  Future<UserSession> _simulateMockVerifyEmail(
+    VerifyEmailRequestDto request, {
+    String? userName,
+  }) async {
+    // 500ms yapay gecikme (gerçekçi ağ hissi için)
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    // NEDEN: Mock modunda 6 haneli kod kontrol edilir (örn: 123456 veya herhangi 6 hane).
+    if (request.code.trim().length != 6) {
+      throw Exception('Lütfen 6 haneli doğrulama kodunu eksiksiz girin.');
+    }
+
+    final mockDto = const AuthResponseDto(
+      userId: 'mock-verified-user-1234',
+      token: 'mock.jwt.verified.token.eyJhbGciOiJIUzI1NiIsIn...',
+      sign: 'taurus',
+    );
+
+    return _persistSession(mockDto, userName: userName);
   }
 
   /// Doğum tarihinden (YYYY-MM-DD) basit batı astrolojisi güneş burcunu hesaplar.
