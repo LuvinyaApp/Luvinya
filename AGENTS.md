@@ -143,7 +143,7 @@ Kurallar:
 
 4.  Hata kodları: 400 validation, 401 unauthorized, 404 bulunamadı, 500 sunucu.
 5.  Breaking change yasak: Alan silme / isim değiştirme ancak `docs/api-contract.md` versiyon artırımı (v1 -> v2) ile.
-6.  Tarih formatı: `YYYY-MM-DD`, saat: ISO8601 UTC.
+6.  Tarih formatı: `YYYY/MM/DD`, saat: ISO8601 UTC.
 7.  Burç isimleri: İngilizce küçük harf: `aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius, capricorn, aquarius, pisces`.
 
 Minimum endpoint listesi (MVP):

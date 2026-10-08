@@ -53,13 +53,13 @@ abstract final class AuthMockData {
     );
   }
 
-  /// Doğum tarihinden (YYYY-MM-DD) basit güneş burcu hesaplar.
+  /// Doğum tarihinden (YYYY/MM/DD) basit güneş burcu hesaplar.
   ///
   /// NEDEN: Sadece mock fallback içinde kullanılır. Gerçek burç hesabı
   /// backend'e aittir, canlıya geçince bu fonksiyon silinecek.
   static String calculateSignFromBirthDate(String birthDate) {
     try {
-      final parts = birthDate.split('-');
+      final parts = birthDate.split('/');
       if (parts.length < 3) return 'taurus';
       final month = int.parse(parts[1]);
       final day = int.parse(parts[2]);

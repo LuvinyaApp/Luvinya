@@ -1,6 +1,6 @@
 // Dosya: test/core_utils_test.dart
 // Amaç: Hex renk ve tarih formatlayıcı birim testleri.
-// Backend bağı: docs/api-contract.md Bölüm 0 + Bölüm 2 (luckyColor, YYYY-MM-DD)
+// Backend bağı: docs/api-contract.md Bölüm 0 + Bölüm 2 (luckyColor, YYYY/MM/DD)
 // Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.
 
 import 'package:flutter/material.dart';
@@ -26,14 +26,22 @@ void main() {
   });
 
   group('DateFormatter', () {
-    test('DateTime -> YYYY-MM-DD çevirir', () {
+    test('DateTime -> YYYY/MM/DD çevirir', () {
       expect(
         DateFormatter.toApiDay(DateTime(2000, 5, 12)),
-        '2000-05-12',
+        '2000/05/12',
       );
     });
 
-    test('bozuk tarih null döner', () {
+    test('YYYY/MM/DD formatını doğru parse eder', () {
+      expect(
+        DateFormatter.tryParseApiDay('2000/05/12'),
+        DateTime(2000, 5, 12),
+      );
+    });
+
+    test('tireli veya bozuk tarih null döner (kesin slash kuralı)', () {
+      expect(DateFormatter.tryParseApiDay('2000-05-12'), isNull);
       expect(DateFormatter.tryParseApiDay('bozuk'), isNull);
     });
   });

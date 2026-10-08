@@ -16,7 +16,7 @@ void main() {
         name: 'Merve',
         email: 'merve@mail.com',
         password: '123456',
-        birthDate: '2000-05-12',
+        birthDate: '2000/05/12',
         gender: 'female',
       );
 

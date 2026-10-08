@@ -15,15 +15,17 @@ void main() {
         name: 'Merve',
         email: 'merve@mail.com',
         password: 'password123',
-        birthDate: '2000-05-12',
+        birthDate: '2000/05/12',
         gender: 'female',
       );
 
       final json = dto.toJson();
 
       expect(json['name'], 'Merve');
+      expect(json['username'], 'Merve');
       expect(json['email'], 'merve@mail.com');
-      expect(json['birthDate'], '2000-05-12');
+      expect(json['birthDate'], '2000/05/12');
+      expect(json['date'], '2000/05/12');
       expect(json['gender'], 'female');
     });
 

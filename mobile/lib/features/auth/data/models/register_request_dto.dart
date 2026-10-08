@@ -11,7 +11,7 @@ class RegisterRequestDto {
   final String name;
   final String email;
   final String password;
-  final String birthDate; // Format: YYYY-MM-DD
+  final String birthDate; // Format: YYYY/MM/DD
   final String gender; // 'female', 'male', 'other'
 
   const RegisterRequestDto({
@@ -23,12 +23,17 @@ class RegisterRequestDto {
   });
 
   /// Backend'in beklediği JSON sözleşmesine dönüştürür.
+  /// NEDEN: Backend hem camelCase sözleşmesini ('name', 'birthDate') hem de
+  /// UserRegisterDTO ('username', 'date') parametrelerini sorunsuz karşılasın
+  /// diye her iki anahtar da güvenli şekilde eklenir.
   Map<String, dynamic> toJson() {
     return {
       'name': name,
+      'username': name,
       'email': email,
       'password': password,
       'birthDate': birthDate,
+      'date': birthDate,
       'gender': gender,
     };
   }

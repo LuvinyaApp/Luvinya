@@ -48,7 +48,7 @@ abstract final class AppStrings {
   static const String nameHint = 'Örn: Merve';
   static const String celestialProfile = 'GÖKSEL PROFİL';
   static const String birthDateLabel = 'Doğum Tarihi *';
-  static const String birthDateHint = 'YYYY-MM-DD (Seçmek için dokun)';
+  static const String birthDateHint = 'YYYY/MM/DD (Seçmek için dokun)';
   static const String genderLabel = 'CİNSİYET *';
   static const String haveAccount = 'Zaten bir hesabın var mı? ';
   static const String loginLink = 'Giriş Yap';

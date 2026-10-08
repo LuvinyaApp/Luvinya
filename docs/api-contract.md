@@ -20,7 +20,7 @@
 ```
 
 - Hata: `400` validation, `401` unauthorized, `404` yok, `500` sunucu.
-- Tarih: `YYYY-MM-DD`, zaman: ISO8601 UTC (`2026-10-07T07:00:00Z`).
+- Tarih: `YYYY/MM/DD` (kesin kural: slash '/' kullanılır, tire '-' kullanılmaz), zaman: ISO8601 UTC.
 - Burç `sign`: küçük İngilizce: `aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius, capricorn, aquarius, pisces`.
 - C# PascalCase -> JSON camelCase (`JsonNamingPolicy.CamelCase`), Dart aynı ismi kullanır.
 - Versiyon: `/api/v1/...` yok, MVP `/api/...`. Breaking change v2'de prefix'lenir.
@@ -40,7 +40,7 @@ public record RegisterRequest(
     string Name,        // min 2
     string Email,       // unique
     string Password,    // min 6, BCrypt ile hashlenir
-    DateOnly BirthDate, // YYYY-MM-DD
+    string BirthDate,   // YYYY/MM/DD
     string Gender       // "female", "male", "other"
 );
 ```
@@ -52,7 +52,7 @@ Request JSON:
   "name": "Merve",
   "email": "merve@mail.com",
   "password": "123456",
-  "birthDate": "2000-05-12",
+  "birthDate": "2000/05/12",
   "gender": "female"
 }
 ```
@@ -168,7 +168,7 @@ C# DTO:
 // NEDEN: `score` 0-100, UI yıldız + progress bar için. `luckyColor` hex, Flutter Color() ile parse eder.
 public record DailyHoroscopeDto(
     string Sign,
-    string Date,        // YYYY-MM-DD
+    string Date,        // YYYY/MM/DD
     string Title,
     string Comment,     // 2-3 cümle, şablon bazlı (AI yok)
     int Score,          // 0-100
@@ -184,7 +184,7 @@ Response:
   "success": true,
   "data": {
     "sign": "taurus",
-    "date": "2026-10-07",
+    "date": "2026/10/07",
     "title": "Sakin ve üretken gün",
     "comment": "Bugün Venüs seni destekliyor...",
     "score": 82,
@@ -207,7 +207,7 @@ C# DTO:
 // Dtos/Energy/EnergyDto.cs
 // NEDEN: Backend 0-10 gönderirse Flutter x10 yapar. Sözleşme: 0-100 gönder, dönüşüm yok.
 public record EnergyDto(
-    string Date,
+    string Date, // YYYY/MM/DD
     int Yin,   // 0-100
     int Yang,  // 0-100, toplam 100 olmak zorunda değil
     string Tip, // "yin_agirlikli" | "dengeli" | "yang_agirlikli"
@@ -221,7 +221,7 @@ Response:
 {
   "success": true,
   "data": {
-    "date": "2026-10-07",
+    "date": "2026/10/07",
     "yin": 65,
     "yang": 35,
     "tip": "yin_agirlikli",
