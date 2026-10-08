@@ -5,3 +5,14 @@ Thumbs.db
 
 # Flutter desktop scaffold (Mobile Android target)
 mobile/windows/
+
+# Visual Studio / .NET Backend
+.vs/
+**/.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+wwwroot/lib/
