@@ -1,20 +1,27 @@
 # Aktif Üzerinde Çalışılan Görev (In Progress)
 
-## 🎯 Mevcut Sprint: Çekirdek Altyapı & Paket Kurulumu Hazırlığı (Faz 1)
+## 🎯 Mevcut Sprint: Kayıt Sonrası E-Posta Doğrulama Kodu (OTP) Ekranı ve Akışı
 
 - **Sorumlu:** AI Agent (Frontend Lead) & Winterus20
-- **Başlangıç:** 2026-10-07
-- **Durum:** Hazırlık / Sırada
+- **Dal:** `ai/flutter-auth-feature`
+- **Başlangıç:** 2026-10-08
+- **Durum:** Geliştirme Devam Ediyor
 
-### 📋 Aktif Adımlar
-- [ ] `mobile/pubspec.yaml` içine temel paketlerin eklenmesi (`flutter_riverpod`, `dio`, `flutter_secure_storage`, `hive_flutter`, `intl`, `google_fonts`).
-- [ ] `lib/core/` temel dizinlerinin oluşturulması (`constants`, `network`, `storage`, `theme`, `utils`).
-- [ ] `dio_client.dart` ve `auth_interceptor.dart` yazımı.
-- [ ] `AppColors` ve Luvinya tema tanımlarının kodlanması.
+### 📋 Tamamlanan Adımlar
+- [x] Mimari ve UX planı hazırlandı (`email_verification_plan.md`).
+- [x] Kullanıcı gereksinimleri ve onay süreci tamamlandı.
+- [x] `docs/api-contract.md` içine `POST /api/auth/verify-email` ve `POST /api/auth/resend-code` C# DTO'ları ve şablonları eklendi.
+- [x] `mobile/lib/core/constants/api_paths.dart` içine yeni uç noktalar eklendi.
+- [x] Data katmanı: `VerifyEmailRequestDto`, `ResendCodeRequestDto`, `AuthRemoteDatasource` ve `AuthRepositoryImpl` (Contract-Ready Mock Fallback) kodlandı.
+- [x] Domain katmanı: `AuthRepository` arayüzü güncellendi.
+- [x] Presentation katmanı: `OtpCodeInput` widget'ı, `EmailVerificationController` (Timer & state) ve `EmailVerificationScreen` kodlandı.
+- [x] `RegisterScreen` kayıt sonrası oturumu askıya alıp e-posta doğrulama ekranına yönlendirme akışına bağlandı.
+- [x] `test/email_verification_test.dart` birim testleri yazıldı.
+- [x] `brain/mocks/` altına `auth_verify_email_response.json` ve `auth_resend_code_response.json` eklendi.
+- [x] `./scripts/verify-brain.sh` ile doğrulama başarıyla tamamlandı.
 
----
+### ⏭️ Kalan Adımlar
+- [ ] Değişiklikleri Conventional Commit ile kaydetme ve `origin ai/flutter-auth-feature` dalına pushlama.
+- [ ] GitHub Actions CI hattı üzerinden APK derlemesini doğrulama.
+- [ ] `gh pr create` ile PR oluşturma.
 
-### ✅ Son Tamamlanan (Bugün):
-- [x] Living Memory Bank (`brain/`) mimarisi tam olarak kuruldu.
-- [x] `context/`, `tasks/`, `decisions/`, `research/`, `scratchpad/` alanları dolduruldu.
-- [x] `AGENTS.md` hafıza protokolü ile güncellendi.

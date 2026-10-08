@@ -29,18 +29,19 @@
 
 ### POST /api/auth/register
 
+> **NOT (Frontend Güncellemesi):** Mobil tarafta doğum saati (`birthTime`) ve doğum yeri (`birthPlace`) alanları kaldırılmış, yerine kullanıcı cinsiyetini belirten `gender` alanı (`female`, `male`, `other`) eklenmiştir.
+
 C# DTO:
 
 ```csharp
 // Dosya: Dtos/Auth/RegisterRequest.cs
-// Amaç: Yeni kullanıcı kaydı, doğum bilgisi profili oluşturmak için şart.
+// Amaç: Yeni kullanıcı kaydı, doğum tarihi ve cinsiyet profili oluşturmak için şart.
 public record RegisterRequest(
     string Name,        // min 2
     string Email,       // unique
     string Password,    // min 6, BCrypt ile hashlenir
     DateOnly BirthDate, // YYYY-MM-DD
-    string? BirthTime,  // "14:30" nullable
-    string? BirthPlace
+    string Gender       // "female", "male", "other"
 );
 ```
 
@@ -52,8 +53,7 @@ Request JSON:
   "email": "merve@mail.com",
   "password": "123456",
   "birthDate": "2000-05-12",
-  "birthTime": "14:30",
-  "birthPlace": "Istanbul"
+  "gender": "female"
 }
 ```
 
@@ -79,6 +79,81 @@ Response 200 `data`:
 Response aynı zarf. Yanlış şifrede 401 + `{"success":false,"message":"Email veya şifre hatalı"}`.
 
 Flutter notu: `token` -> `flutter_secure_storage` key `jwt`. Her istekte `Authorization: Bearer <token>`.
+
+### POST /api/auth/verify-email
+
+> **Amaç:** Kayıt sonrası e-postaya gönderilen 6 haneli doğrulama kodunu (OTP) doğrular ve oturum açma token'ını döner.
+
+C# DTO:
+
+```csharp
+// Dosya: Dtos/Auth/VerifyEmailRequest.cs
+// Amaç: E-posta doğrulama kodu kontrolü.
+public record VerifyEmailRequest(
+    string Email,
+    string Code // 6 haneli kod (örn: "849201")
+);
+```
+
+Request JSON:
+
+```json
+{
+  "email": "merve@mail.com",
+  "code": "849201"
+}
+```
+
+Response 200 `data`:
+
+```json
+{
+  "success": true,
+  "data": {
+    "userId": "guid",
+    "token": "jwt...",
+    "sign": "taurus"
+  },
+  "message": "E-posta başarıyla doğrulandı."
+}
+```
+
+Hatalar:
+- `400 Bad Request`: `{"success": false, "data": null, "message": "Geçersiz veya süresi dolmuş doğrulama kodu."}`
+
+### POST /api/auth/resend-code
+
+> **Amaç:** Süresi dolan veya ulaşmayan doğrulama kodunu yeniden e-postaya gönderir (60s cooldown).
+
+C# DTO:
+
+```csharp
+// Dosya: Dtos/Auth/ResendCodeRequest.cs
+public record ResendCodeRequest(
+    string Email
+);
+```
+
+Request JSON:
+
+```json
+{
+  "email": "merve@mail.com"
+}
+```
+
+Response 200 `data`:
+
+```json
+{
+  "success": true,
+  "data": null,
+  "message": "Doğrulama kodu tekrar gönderildi."
+}
+```
+
+Hatalar:
+- `429 Too Many Requests`: `{"success": false, "data": null, "message": "Lütfen yeni kod istemeden önce 60 saniye bekleyin."}`
 
 ## 2. Günlük Burç
 

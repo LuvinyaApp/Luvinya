@@ -72,9 +72,16 @@ fi
 
 # 4. JSON Mock Sözleşme Geçerliliği
 echo -e "\n${YELLOW}4. Mock JSON Sözleşme Geçerliliği...${NC}"
+PYTHON_BIN=""
+if python --version > /dev/null 2>&1; then
+  PYTHON_BIN="python"
+elif python3 --version > /dev/null 2>&1; then
+  PYTHON_BIN="python3"
+fi
+
 for mock in brain/mocks/*.json; do
   if [ -f "$mock" ]; then
-    if python3 -m json.tool "$mock" > /dev/null 2>&1; then
+    if $PYTHON_BIN -m json.tool "$mock" > /dev/null 2>&1; then
       echo -e "  ${GREEN}✓${NC} $mock geçerli JSON."
     else
       echo -e "  ${RED}✗ GEÇERSİZ JSON:${NC} $mock sözdizimi hatalı!"

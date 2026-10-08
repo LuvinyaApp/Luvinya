@@ -1,16 +1,18 @@
-# Visual Studio
+# Miscellaneous
+*.log
+.DS_Store
+Thumbs.db
+
+# Flutter desktop scaffold (Mobile Android target)
+mobile/windows/
+
+# Visual Studio / .NET Backend
 .vs/
 **/.vs/
-
-# Build outputs
 bin/
 obj/
-
-# User-specific files
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
-
-# ASP.NET / .NET
 wwwroot/lib/

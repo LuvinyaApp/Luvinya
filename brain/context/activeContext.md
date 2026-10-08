@@ -5,32 +5,39 @@
 ---
 
 ## 🎯 Şu Anki Aktif Odak
-- **Faz / Konu:** Living Memory Bank 2.0 İleri Düzey Güçlendirmesi Tamamlandı
-- **Sırada:** Faz 1: Mobil Çekirdek Paketleri (`mobile/pubspec.yaml`) & `lib/core/` Dizin Mimarisi
+- **Faz / Konu:** Kayıt Sonrası E-Posta Doğrulama Kodu (OTP) Akışı ve Ekranı Geliştirme
+- **Aktif Dal:** `ai/flutter-auth-feature`
+- **Sırada:** API Sözleşmesi Güncellemesi, DTO'lar, OTP UI Bileşenleri, Geri Sayım Sayacı ve Mock Fallback
 - **Aktif Çalışılan Dosyalar:**
-  - `brain/context/activeContext.md`
-  - `brain/context/learnings.md`
-  - `brain/mocks/*.json`
-  - `scripts/verify-brain.sh`
-  - `AGENTS.md`
+  - `docs/api-contract.md`
+  - `mobile/lib/core/constants/api_paths.dart`
+  - `mobile/lib/features/auth/data/models/*`
+  - `mobile/lib/features/auth/data/datasources/auth_remote_datasource.dart`
+  - `mobile/lib/features/auth/data/repositories/auth_repository_impl.dart`
+  - `mobile/lib/features/auth/domain/repositories/auth_repository.dart`
+  - `mobile/lib/features/auth/presentation/controllers/*`
+  - `mobile/lib/features/auth/presentation/screens/email_verification_screen.dart`
+  - `mobile/lib/features/auth/presentation/screens/register_screen.dart`
+  - `mobile/lib/features/auth/presentation/widgets/otp_code_input.dart`
+  - `mobile/test/email_verification_test.dart`
 
 ---
 
 ## 🕒 Son 3 Adımda Ne Yapıldı?
-1. `brain/context/activeContext.md` ve `brain/context/learnings.md` oluşturuldu; 6 adet mock JSON eklendi.
-2. `scripts/verify-brain.sh` doğrulama betiği yazılarak çalıştırıldı (0 hata ile doğrulandı).
-3. ADR 0004 (Git & GitHub İş Akışı) oluşturuldu; Git, Branch, PR, Commit ve Merge standartları doğrudan `AGENTS.md` içerisine kaydedildi.
-
+1. **E-Posta Doğrulama Sözleşmesi ve DTO'lar Tamamlandı:** `docs/api-contract.md` içine `POST /api/auth/verify-email` ve `POST /api/auth/resend-code` eklendi, DTO modelleri ve `AuthRepository` katmanları hazırlandı.
+2. **OTP Ekranı ve Widget'ları Kodlandı:** 6 haneli `OtpCodeInput` (otomatik odak, geri silme, pano yapıştırma), 60 saniyelik geri sayımlı `EmailVerificationController` ve `EmailVerificationScreen` Warm Ceramic & Zen dilinde tamamlandı.
+3. **Akış Entegrasyonu & Testler:** `RegisterScreen` kayıt sonrası doğrudan e-posta doğrulama ekranına yönlendirildi; DTO ve controller testleri `test/email_verification_test.dart` içine yazıldı ve `./scripts/verify-brain.sh` ile başarıyla doğrulandı.
 
 ---
 
 ## ⏭️ Sıradaki Acil Adımlar (Immediate Next Steps)
-1. [ ] `mobile/pubspec.yaml` bağımlılıklarının eklenmesi (`flutter_riverpod`, `dio`, `flutter_secure_storage`, `hive_flutter`, `intl`, `google_fonts`).
-2. [ ] `lib/core/` çekirdek yapısının kurulması (`network/dio_client.dart`, `constants/api_paths.dart`, `theme/app_colors.dart`).
-3. [ ] `test/` altında ilk unit testlerin yazılması ve GitHub Actions ile ilk APK derlemesinin tetiklenmesi.
+1. [x] `./scripts/verify-brain.sh` ile hafıza bankası ve kural denetimi çalıştırma.
+2. [ ] Değişiklikleri Conventional Commit ile kaydetme ve `origin ai/flutter-auth-feature` dalına pushlama.
+3. [ ] GitHub Actions CI hattı üzerinden APK derlemesini doğrulama.
+4. [ ] `gh pr create` ile PR oluşturma.
 
 ---
 
 ## ⚠️ Aktif Blokajlar & Risk Notları
-- **Backend Durumu:** C# backend geliştiricisi (`yalnizkodlamaci`) henüz API'yi canlıya almadı; tüm testler `brain/mocks/` üzerinden %100 sözleşme uyumlu yapılacak.
+- **Backend Durumu:** C# API henüz canlıda olmadığı için `AuthRepositoryImpl` içerisinde akıllı fallback devrede; kayıt ve giriş akışları cihazda sorunsuz test edilebilir durumdadır.
 - **Termux Kısıtı:** Telefonda yerel Gradle/APK build çalıştırılmayacak; bulutta GitHub Actions kullanılacak.
