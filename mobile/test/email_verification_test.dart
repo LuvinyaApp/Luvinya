@@ -6,7 +6,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luvinya/features/auth/data/models/resend_code_request_dto.dart';
 import 'package:luvinya/features/auth/data/models/verify_email_request_dto.dart';
-import 'package:luvinya/features/auth/presentation/controllers/email_verification_controller.dart';
+import 'package:luvinya/features/auth/presentation/controllers/email_verification_provider.dart';
 
 void main() {
   group('E-Posta Doğrulama DTO Sözleşme Testleri', () {

@@ -1,6 +1,25 @@
 # Aktif Üzerinde Çalışılan Görev (In Progress)
 
-## 🎯 Mevcut Sprint: Kayıt Sonrası E-Posta Doğrulama Kodu (OTP) Ekranı ve Akışı
+## 🎯 Mevcut Sprint: Frontend Hijyen & Klasör Düzeni Sertleştirme (`ai/flutter-hijyen-duzen`)
+
+- **Sorumlu:** AI Agent (Frontend Lead) & Winterus20
+- **Dal:** `ai/flutter-hijyen-duzen`
+- **Başlangıç:** 2026-10-08
+- **Durum:** Geliştirme Devam Ediyor
+- **Kapsam:** Sadece `mobile/` + `brain/` (backend'e dokunulmaz)
+
+### 📋 Planlanan Adımlar
+- [ ] `pubspec.yaml` açıklama + `hive`/`hive_flutter` eksik bağımlılıkları ekleme.
+- [ ] `lib/core/constants/app_strings.dart` merkezi Türkçe metin deposu.
+- [ ] `lib/core/utils/` (renk extension + tarih formatlayıcı) oluşturma.
+- [ ] `lib/core/mocks/*.mock.dart` mock izolasyonu (production repository'den ayırma).
+- [ ] `dio_client` timeout 5sn + fiziksel cihaz baseUrl flag'i.
+- [ ] `*_controller.dart` -> `*_provider.dart` isim kuralı uyumu.
+- [ ] `features/home/` ayrıştırma (AuthGate içindeki geçici ekranı taşıma).
+- [ ] Widget leak/ölü kod temizliği (OTP FocusNode, ay çizimi, substring NEDEN).
+- [ ] Test iskeletleri + README düzeltmeleri + ADR + verify-brain.
+
+## 🎯 Önceki Sprint: Kayıt Sonrası E-Posta Doğrulama Kodu (OTP) Ekranı ve Akışı
 
 - **Sorumlu:** AI Agent (Frontend Lead) & Winterus20
 - **Dal:** `ai/flutter-auth-feature`

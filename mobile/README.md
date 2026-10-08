@@ -1,7 +1,10 @@
 # Mobile - Luvinya Flutter App
 
 Sahip: @Winterus20 + AI Agent
-Stack: Flutter (Android), Dart, Riverpod, Dio, Hive, go_router.
+Stack: Flutter (Android), Dart, Riverpod, Dio, flutter_secure_storage, Hive, intl, google_fonts.
+
+> Not: `go_router` henüz kullanılmıyor. Navigasyon `Navigator 1.0` + `AuthGate` ile yapılır.
+> Fiziksel cihazda base URL: `--dart-define=API_BASE_URL=http://192.168.1.X:5000/api`
 
 ## Çalıştırma ve Test
 
@@ -29,15 +32,23 @@ flutter run
 mobile/
   lib/
     core/
-      network/dio_client.dart
       constants/api_paths.dart
+      constants/app_strings.dart
+      mocks/*.mock.dart
+      network/dio_client.dart
+      network/api_response.dart
+      storage/secure_storage_service.dart
+      theme/
+      utils/
     features/
-      auth/
-      horoscope/
-      energy/
-      iching/
-      yoga/
-      home/
+      auth/data/{models,datasources,repositories}
+      auth/domain/{entities,repositories}
+      auth/presentation/{controllers/*_provider.dart,screens,widgets}
+      home/presentation/screens/home_screen.dart
+      horoscope/ (sırada)
+      energy/ (sırada)
+      iching/ (sırada)
+      yoga/ (sırada)
   test/
 ```
 

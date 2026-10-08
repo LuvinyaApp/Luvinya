@@ -19,6 +19,14 @@
   - `AGENTS.md` ve `brain/README.md` yeni hafıza mimarisiyle güncellendi.
 
 ## 📅 2026-10-08
+- [x] **Frontend Hijyen Sertleştirme (`ai/flutter-hijyen-duzen`):**
+  - `pubspec.yaml` açıklaması düzeltildi, `hive` + `hive_flutter` eklendi.
+  - `AppStrings` merkezi metin deposu, `core/utils` (hex renk + tarih) açıldı.
+  - Mock üretimi `core/mocks/auth_mock_data.mock.dart` içine izole edildi, release'de mock kapalı (`kDebugMode`).
+  - Dio 5sn timeout + `--dart-define=API_BASE_URL` desteği eklendi.
+  - `*_controller.dart` -> `*_provider.dart` isim uyumu, `features/home/` ayrıştırıldı.
+  - OTP FocusNode leak + ay çizimi ölü kod + substring NEDEN temizliği yapıldı.
+  - `auth_repository_test.dart` + `core_utils_test.dart` iskeletleri, README + ADR-0005 yazıldı.
 - [x] **Faz 1: Minimalist Auth, Onboarding & Güvenlik Altyapısı (`ai/flutter-auth-feature`):**
   - **Tasarım Sistemi:** Warm Ceramic & Sage Zen renk ve editoryal tipografi sistemi (`app_colors.dart`, `app_typography.dart`, `app_theme.dart`) kuruldu.
   - **Core & Ağ Altyapısı:** Riverpod, Dio tekil istemci, `flutter_secure_storage` (Android Keystore şifreli JWT depolama), API zarfı (`ApiResponse<T>`) ve `ApiPaths` oluşturuldu.

@@ -1,4 +1,4 @@
-// Dosya: lib/features/auth/presentation/controllers/auth_controller.dart
+// Dosya: lib/features/auth/presentation/controllers/auth_provider.dart
 // Amaç: Giriş, kayıt ve oturum durumunu yöneten Riverpod controller.
 // Backend bağı: AuthRepository üzerinden docs/api-contract.md uç noktaları
 // Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.

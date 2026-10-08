@@ -1,7 +1,5 @@
 name: luvinya
-description: "A new Flutter project."
-# The following line prevents the package from being accidentally published to
-# pub.dev using `flutter pub publish`. This is preferred for private packages.
+description: "Luvinya - Kadin spiritüel & wellness mobil uygulamasi (Flutter)."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
 # The following defines the version and build number for your application.
@@ -43,6 +41,10 @@ dependencies:
 
   # Local Storage for JWT token (Android Keystore / Secure Enclave)
   flutter_secure_storage: ^9.2.2
+
+  # Offline cache (sadece backend yanıtlarının Hive kopyası, gömülü içerik yok)
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
 
   # Typography (Cormorant Garamond & Plus Jakarta Sans)
   google_fonts: ^6.2.1

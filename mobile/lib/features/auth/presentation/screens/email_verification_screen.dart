@@ -5,9 +5,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../controllers/email_verification_controller.dart';
+import '../controllers/email_verification_provider.dart';
 import '../widgets/minimal_button.dart';
 import '../widgets/otp_code_input.dart';
 
@@ -46,7 +47,9 @@ class _EmailVerificationScreenState
       return '$name***@$domain';
     }
 
+    // NEDEN: İlk ve son harf korunur, ortası maskelenir (gizlilik + tanınabilirlik).
     final first = name.substring(0, 1);
+    // NEDEN: Son karakter için length-1 kullanılır, boş string riski yoktur (uzunluk >2 kontrol edildi).
     final last = name.substring(name.length - 1);
     return '$first***$last@$domain';
   }
@@ -99,7 +102,7 @@ class _EmailVerificationScreenState
               ),
               const SizedBox(height: 20),
               Text(
-                'Hesabın Doğrulandı',
+                AppStrings.verifiedTitle,
                 style: AppTypography.displayMedium.copyWith(fontSize: 22),
                 textAlign: TextAlign.center,
               ),
@@ -114,7 +117,7 @@ class _EmailVerificationScreenState
               ),
               const SizedBox(height: 24),
               MinimalButton(
-                text: 'Yolculuğa Başla',
+                text: AppStrings.startJourney,
                 onPressed: () {
                   Navigator.of(dialogCtx).pop();
                   // NEDEN: Tüm auth rotaları temizlenerek AuthGate'in yeni aktif
@@ -171,7 +174,7 @@ class _EmailVerificationScreenState
               const SizedBox(height: 24),
 
               Text(
-                'E-Postanı Doğrula',
+                AppStrings.verifyTitle,
                 style: AppTypography.displayMedium.copyWith(fontSize: 26),
                 textAlign: TextAlign.center,
               ),
@@ -188,7 +191,7 @@ class _EmailVerificationScreenState
                       height: 1.5,
                     ),
                     children: [
-                      const TextSpan(text: 'Göksel profilini aktifleştirmek için '),
+                      const TextSpan(text: AppStrings.verifyLead),
                       TextSpan(
                         text: maskedEmail,
                         style: const TextStyle(
@@ -196,7 +199,7 @@ class _EmailVerificationScreenState
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const TextSpan(text: ' adresine gönderilen 6 haneli kodu gir.'),
+                      const TextSpan(text: AppStrings.verifyTail),
                     ],
                   ),
                 ),
@@ -213,7 +216,7 @@ class _EmailVerificationScreenState
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: Text(
-                  'E-posta adresini değiştir',
+                  AppStrings.changeEmail,
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.sagePrimary,
                     fontWeight: FontWeight.w500,
@@ -292,7 +295,7 @@ class _EmailVerificationScreenState
 
               // Doğrula Butonu
               MinimalButton(
-                text: 'Doğrula ve Başla',
+                text: AppStrings.verifyButton,
                 isLoading: state.isLoading,
                 onPressed: _enteredCode.length == 6 && !state.isLoading
                     ? _handleVerify
@@ -319,7 +322,7 @@ class _EmailVerificationScreenState
                         }
                       : null,
                   child: Text(
-                    state.isResending ? 'Kod Gönderiliyor...' : 'Kodu Tekrar Gönder',
+                    state.isResending ? AppStrings.codeSending : AppStrings.codeResend,
                     style: AppTypography.bodyMedium.copyWith(
                       color: AppColors.sagePrimary,
                       fontWeight: FontWeight.w600,

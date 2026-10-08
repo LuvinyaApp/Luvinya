@@ -57,20 +57,12 @@ class _CrescentMoonPainter extends CustomPainter {
     final center = Offset(size.width * 0.5, size.height * 0.5);
     final outerRadius = size.width * 0.42;
 
-    // Hilal dış çember yayı ve iç kavis yolu
+    // NEDEN: Hilal tek dış yay olarak çizilir, iç kavis ayrı path gerektirmez.
     final path = Path();
-    
+
     // Dış yay (Saat yönünde 45 dereceden 270 dereceye)
     final outerRect = Rect.fromCircle(center: center, radius: outerRadius);
     path.addArc(outerRect, -0.6 * pi, 1.4 * pi);
-
-    // İç kavis noktası
-    final innerCenter = Offset(size.width * 0.65, size.height * 0.48);
-    final innerRadius = size.width * 0.36;
-    final innerRect = Rect.fromCircle(center: innerCenter, radius: innerRadius);
-    
-    final innerPath = Path();
-    innerPath.addArc(innerRect, -0.5 * pi, 1.2 * pi);
 
     canvas.drawPath(path, paint);
   }

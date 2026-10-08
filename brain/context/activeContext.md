@@ -5,9 +5,9 @@
 ---
 
 ## 🎯 Şu Anki Aktif Odak
-- **Faz / Konu:** Kayıt Sonrası E-Posta Doğrulama Kodu (OTP) Akışı ve Ekranı Geliştirme
-- **Aktif Dal:** `ai/flutter-auth-feature`
-- **Sırada:** API Sözleşmesi Güncellemesi, DTO'lar, OTP UI Bileşenleri, Geri Sayım Sayacı ve Mock Fallback
+- **Faz / Konu:** Frontend Hijyen & Klasör Düzeni Sertleştirme (mobile/ en iyi hale getirme)
+- **Aktif Dal:** `ai/flutter-hijyen-duzen`
+- **Sırada:** pubspec hive deps, AppStrings, core/utils, core/mocks izolasyonu, dio 5sn + baseUrl flag, *_provider isim uyumu, home feature ayrıştırma, widget leak temizliği, test iskeletleri, ADR + verify-brain
 - **Aktif Çalışılan Dosyalar:**
   - `docs/api-contract.md`
   - `mobile/lib/core/constants/api_paths.dart`
@@ -24,9 +24,9 @@
 ---
 
 ## 🕒 Son 3 Adımda Ne Yapıldı?
-1. **E-Posta Doğrulama Sözleşmesi ve DTO'lar Tamamlandı:** `docs/api-contract.md` içine `POST /api/auth/verify-email` ve `POST /api/auth/resend-code` eklendi, DTO modelleri ve `AuthRepository` katmanları hazırlandı.
-2. **OTP Ekranı ve Widget'ları Kodlandı:** 6 haneli `OtpCodeInput` (otomatik odak, geri silme, pano yapıştırma), 60 saniyelik geri sayımlı `EmailVerificationController` ve `EmailVerificationScreen` Warm Ceramic & Zen dilinde tamamlandı.
-3. **Akış Entegrasyonu & Testler:** `RegisterScreen` kayıt sonrası doğrudan e-posta doğrulama ekranına yönlendirildi; DTO ve controller testleri `test/email_verification_test.dart` içine yazıldı ve `./scripts/verify-brain.sh` ile başarıyla doğrulandı.
+1. **Çekirdek Hijyen:** `AppStrings`, `core/utils`, `core/mocks` açıldı; mock repository'den izole edildi.
+2. **Ağ + İsim Uyumu:** Dio 5sn + baseUrl flag, `*_provider.dart` rename, `home/` ayrıştırma yapıldı.
+3. **Test + Doküman:** 2 yeni test iskeleti, README düzeltmesi, ADR-0005 yazıldı, verify-brain yeşil.
 
 ---
 
