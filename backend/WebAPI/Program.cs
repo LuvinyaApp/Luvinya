@@ -74,20 +74,36 @@ builder.Services.AddScoped<JsonService>(serviceProvider =>
 });
 
 builder.Services.AddScoped<TokenService>();
-
-builder.Services.AddScoped<IKaydedebilir>(
-    serviceProvider =>
-        serviceProvider.GetRequiredService<JsonService>()
-);
-
-builder.Services.AddScoped<ITumVerileriGetirebilir>(
-    serviceProvider =>
-        serviceProvider.GetRequiredService<JsonService>()
-);
-
 builder.Services.AddScoped<IMapper<UserRegisterDTO, User>, UserRegisterDtoToUser>();
 
-builder.Services.AddScoped<UserManager>();
+builder.Services.AddScoped<TokenService>();
+builder.Services.AddScoped<IEPostaGonderebilir, EmailService>();
+
+// Mapper Kayıtları
+builder.Services.AddScoped<IMapper<UserRegisterDTO, User>, UserRegisterDtoToUser>();
+builder.Services.AddScoped<IMapper<UserRegisterDTO, PendingUser>, UserRegisterDtoToPendingUser>();
+
+// 1. Asıl Kullanıcılar İçin Manager (Data/kullanicilar.json)
+builder.Services.AddScoped<UserManager>(serviceProvider =>
+{
+    var logger = serviceProvider.GetRequiredService<ILogger<JsonService>>();
+    var mapper = serviceProvider.GetRequiredService<IMapper<UserRegisterDTO, User>>();
+    string userDosyaYolu = Path.Combine(AppContext.BaseDirectory, "Data", "kullanicilar.json");
+
+    var userJsonService = new JsonService(userDosyaYolu, logger);
+    return new UserManager(userJsonService, userJsonService, mapper);
+});
+
+// 2. Bekleyen Kayıtlar İçin Manager (Data/pending_users.json)
+builder.Services.AddScoped<PendingUserManager>(serviceProvider =>
+{
+    var logger = serviceProvider.GetRequiredService<ILogger<JsonService>>();
+    var mapper = serviceProvider.GetRequiredService<IMapper<UserRegisterDTO, PendingUser>>();
+    string pendingDosyaYolu = Path.Combine(AppContext.BaseDirectory, "Data", "pending_users.json");
+
+    var pendingJsonService = new JsonService(pendingDosyaYolu, logger);
+    return new PendingUserManager(pendingJsonService, pendingJsonService, mapper);
+});
 
 // -------------------------
 
