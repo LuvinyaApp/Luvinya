@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text;
 using Domain.DTO;
 using Domain.User;
 using Manager;
@@ -9,7 +11,9 @@ using Microsoft.OpenApi;
 using Service;
 using Service.Database;
 using Service.Interface;
-using System.Text;
+using Service.Queue;
+using StackExchange.Redis;
+using WebAPI.BackgroundServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +22,6 @@ builder.Services.AddControllers();
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
-
 builder.Services.AddSwaggerGen(c =>
 {
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -44,46 +47,50 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,
-
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(
-                    builder.Configuration
-                        .GetSection("AppSettings:Token")
-                        .Value!
+                    builder.Configuration.GetSection("AppSettings:Token").Value!
                 )
             ),
-
             ValidateIssuer = false,
             ValidateAudience = false
         };
     });
 
-// --- Servisler ---
+// ==========================================
+// 1. REDIS BAĞLANTISI VE SERVİSLERİ
+// ==========================================
+var redisHost = builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379";
+builder.Services.AddSingleton<IConnectionMultiplexer>(ConnectionMultiplexer.Connect(redisHost));
 
-builder.Services.AddScoped<JsonService>(serviceProvider =>
-{
-    var logger = serviceProvider.GetRequiredService<ILogger<JsonService>>();
+builder.Services.AddScoped<RedisService>();
+builder.Services.AddScoped<ISureliKaydedebilir>(sp => sp.GetRequiredService<RedisService>());
+builder.Services.AddScoped<IAnahtarlaGetirebilir>(sp => sp.GetRequiredService<RedisService>());
 
-    string dosyaYolu = Path.Combine(
-        AppContext.BaseDirectory,
-        "Data",
-        "kullanicilar.json"
-    );
+// ==========================================
+// 2. RABBITMQ VE ARKA PLAN DİNLEYİCİSİ
+// ==========================================
+// RabbitMQ bağlantısını ve fırlatma yeteneğini kaydediyoruz
+builder.Services.AddSingleton<IKuyrugaGonderebilir, RabbitMqService>();
 
-    return new JsonService(dosyaYolu, logger);
-});
+// Kuyruğu dinleyip mailleri sırayla basan arka plan işçisi
+builder.Services.AddHostedService<EmailKuyrukDinleyicisi>();
 
-builder.Services.AddScoped<TokenService>();
-builder.Services.AddScoped<IMapper<UserRegisterDTO, User>, UserRegisterDtoToUser>();
-
-builder.Services.AddScoped<TokenService>();
+// ==========================================
+// 3. E-POSTA VE YARDIMCI SERVİSLER
+// ==========================================
+// Arka plan işçisi bu servisi kullanarak mail atacağı için kayıtlı kalmalıdır
 builder.Services.AddScoped<IEPostaGonderebilir, EmailService>();
+builder.Services.AddScoped<TokenService>();
 
 // Mapper Kayıtları
 builder.Services.AddScoped<IMapper<UserRegisterDTO, User>, UserRegisterDtoToUser>();
 builder.Services.AddScoped<IMapper<UserRegisterDTO, PendingUser>, UserRegisterDtoToPendingUser>();
 
-// 1. Asıl Kullanıcılar İçin Manager (Data/kullanicilar.json)
+// ==========================================
+// 4. MANAGER KAYITLARI
+// ==========================================
+// Asıl Kalıcı Kullanıcılar -> kullanicilar.json
 builder.Services.AddScoped<UserManager>(serviceProvider =>
 {
     var logger = serviceProvider.GetRequiredService<ILogger<JsonService>>();
@@ -94,21 +101,12 @@ builder.Services.AddScoped<UserManager>(serviceProvider =>
     return new UserManager(userJsonService, userJsonService, mapper);
 });
 
-// 2. Bekleyen Kayıtlar İçin Manager (Data/pending_users.json)
-builder.Services.AddScoped<PendingUserManager>(serviceProvider =>
-{
-    var logger = serviceProvider.GetRequiredService<ILogger<JsonService>>();
-    var mapper = serviceProvider.GetRequiredService<IMapper<UserRegisterDTO, PendingUser>>();
-    string pendingDosyaYolu = Path.Combine(AppContext.BaseDirectory, "Data", "pending_users.json");
+// Bekleyen Kullanıcılar -> Redis (Bellek)
+builder.Services.AddScoped<PendingUserManager>();
 
-    var pendingJsonService = new JsonService(pendingDosyaYolu, logger);
-    return new PendingUserManager(pendingJsonService, pendingJsonService, mapper);
-});
-
-// -------------------------
+// ==========================================
 
 var app = builder.Build();
-
 
 if (app.Environment.IsDevelopment())
 {
@@ -116,14 +114,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-
 app.UseHttpsRedirection();
-
-
 app.UseAuthentication();
 app.UseAuthorization();
-
-
 app.MapControllers();
-
 app.Run();

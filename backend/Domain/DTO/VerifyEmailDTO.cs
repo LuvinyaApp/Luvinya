@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Domain.DTO
 {
-    public struct VerifyEmailDTO
+    public readonly struct VerifyEmailDTO
     {
         public string Email { get; init; }
         public string Code { get; init; }
