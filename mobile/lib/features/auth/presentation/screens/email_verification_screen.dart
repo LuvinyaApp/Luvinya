@@ -13,16 +13,18 @@ import '../widgets/minimal_button.dart';
 import '../widgets/otp_code_input.dart';
 
 /// E-posta doğrulama OTP kodu giriş ve onay ekranı.
+///
+/// NEDEN: Backend verify-email yanıtında burç (sign) DÖNDÜRMEZ; ekran yalnızca
+/// email + (opsiyonel) kullanıcı adı ile ilerler.
+// TODO(BACKEND): Backend sign ürettiğinde burç bilgisi karşılama ekranına taşınacak.
 class EmailVerificationScreen extends ConsumerStatefulWidget {
   final String email;
   final String? userName;
-  final String sign;
 
   const EmailVerificationScreen({
     super.key,
     required this.email,
     this.userName,
-    this.sign = 'taurus',
   });
 
   @override
@@ -74,8 +76,6 @@ class _EmailVerificationScreenState
 
   /// Doğrulama başarılı olduğunda göksel karşılama dialogu gösterir.
   void _showWelcomeDialog() {
-    final signName = widget.sign.toUpperCase();
-
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -108,7 +108,9 @@ class _EmailVerificationScreenState
               ),
               const SizedBox(height: 10),
               Text(
-                'Göksel enerjin hesaplandı.\nGüneş Burcun: $signName ✦',
+                // NEDEN: Backend burç döndürmediği için metin burçsuz;
+                // TODO(BACKEND) notu sınıf üstünde işaretli.
+                AppStrings.verifiedBody,
                 style: AppTypography.bodyMedium.copyWith(
                   color: AppColors.sagePrimary,
                   fontWeight: FontWeight.w600,

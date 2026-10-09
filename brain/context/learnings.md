@@ -13,11 +13,14 @@
 
 ## 🌐 2. Ağ, API ve Dio İstemcisi
 - **Gotcha 3 (Android Emulator vs Fiziksel Cihaz IP'si):**
-  - Android Emulator localhost'u `10.0.2.2:5000`'dir.
-  - Ancak Termux/fiziksel telefon üzerinde test ederken `10.0.2.2` çalışmaz; yerel ağ IP'si (örn. `192.168.1.X:5000`) veya ngrok/cloudflare tüneli gerekir.
-  - **Çözüm:** `api_paths.dart` veya BaseOptions'ta ortam değişkeni / flag mekanizması kurulmalı.
+  - Android Emulator localhost'u `10.0.2.2:PORT`'tur; **PORT = 5073** (backend launchSettings http profili). v1'deki 5000 YANLIŞ.
+  - Ancak Termux/fiziksel telefon üzerinde test ederken `10.0.2.2` çalışmaz; yerel ağ IP'si (örn. `192.168.1.X:5073`) veya ngrok/cloudflare tüneli gerekir.
+  - **Çözüm:** `--dart-define=API_BASE_URL=http://192.168.1.X:5073` ile ezilir.
 - **Gotcha 4 (Dio Timeout Güvencesi):** Mobil ağ bağlantıları kararsız olabilir. Dio varsayılan olarak sonsuz bekleme yapmamalıdır (`connectTimeout: 5000ms`, `receiveTimeout: 5000ms` set edilmeli).
 - **Gotcha 5 (401 Sonsuz Döngüsü):** `AuthInterceptor` içinde 401 hatası yakalanırken, logout isteği veya refresh token isteği tekrar 401 dönerse sonsuz döngüye girilmemesi için `extra['isRetry']` veya benzeri koruma bayrağı konmalıdır.
+- **Gotcha 14 (Backend'de Response Zarfı Yok):** Backend `{success,data,message}` zarfı KULLANMAZ; her endpoint kendi anonim gövdesini döner ve hata olarak **düz string** (Accept: application/json iken tırnaklı JSON string literali) gönderir. Parse `ApiErrorParser` ile merkezidir.
+- **Gotcha 15 (Enum Sayısal serialize edilir):** Backend'de `JsonStringEnumConverter` YOK. `gender` alanı string değil **sayı** gönderilmeli (Erkek=1, Kadın=2, Belirtilmemiş=3); string `female` gönderimi model bağlamada 400 döner.
+- **Gotcha 16 (Login username ile, userId JWT'ten):** Backend girişi sadece `username` ile yapar (e-posta eşleşmesi yok). Yanıtlarda `userId`/`sign` dönmez; userId token payload'ındaki `nameid` claim'inden çıkarılır (`JwtPayloadParser`).
 
 ---
 

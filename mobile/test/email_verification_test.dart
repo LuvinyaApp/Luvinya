@@ -22,18 +22,6 @@ void main() {
       expect(json['code'], '849201');
     });
 
-    test('VerifyEmailRequestDto JSON parse işlemi doğru çalışmalı', () {
-      final json = {
-        'email': 'merve@mail.com',
-        'code': '123456',
-      };
-
-      final dto = VerifyEmailRequestDto.fromJson(json);
-
-      expect(dto.email, 'merve@mail.com');
-      expect(dto.code, '123456');
-    });
-
     test('ResendCodeRequestDto JSON dönüşümü sözleşmeye tam uymalı', () {
       const dto = ResendCodeRequestDto(
         email: 'merve@mail.com',

@@ -1,6 +1,6 @@
 // Dosya: lib/core/storage/secure_storage_service.dart
 // Amaç: JWT token ve kritik kimlik bilgilerini yerel depolamada saklar.
-// Backend bağı: docs/api-contract.md Bölüm 1 (Token key: jwt)
+// Backend bağı: TokenService.CreateToken (token 15 dk geçerli, bkz docs/api-contract.md v2)
 // Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,10 +41,15 @@ class SecureStorageService {
     return await _storage.read(key: _tokenKey);
   }
 
-  /// Kullanıcının oturum bilgilerini saklar (userId ve sign).
-  Future<void> saveUserMeta({required String userId, required String sign}) async {
+  /// Kullanıcının oturum bilgilerini saklar.
+  ///
+  /// NEDEN: Backend yanıtında sign (burç) gelmediği için parametre opsiyoneldir;
+  /// ileride horoscope modülü açılınca yeniden zorunlu yapılacaktır.
+  Future<void> saveUserMeta({required String userId, String? sign}) async {
     await _storage.write(key: _userIdKey, value: userId);
-    await _storage.write(key: _userSignKey, value: sign);
+    if (sign != null && sign.isNotEmpty) {
+      await _storage.write(key: _userSignKey, value: sign);
+    }
   }
 
   /// Kayıtlı kullanıcı ID'sini getirir.
@@ -52,7 +57,7 @@ class SecureStorageService {
     return await _storage.read(key: _userIdKey);
   }
 
-  /// Kayıtlı burç bilgisini getirir (örn: 'taurus').
+  /// Kayıtlı burç bilgisini getirir (örn: 'taurus'); backend vermediğinde null.
   Future<String?> getUserSign() async {
     return await _storage.read(key: _userSignKey);
   }

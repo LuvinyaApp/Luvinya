@@ -1,6 +1,6 @@
 // Dosya: lib/features/auth/domain/repositories/auth_repository.dart
 // Amaç: Kimlik doğrulama işlemleri için soyut repository sözleşmesi.
-// Backend bağı: POST /api/auth/register ve POST /api/auth/login
+// Backend bağı: POST /Auth/Register, /Auth/Login, /Auth/VerifyEmail
 // Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.
 
 import '../entities/user_session.dart';
@@ -12,9 +12,12 @@ import '../../data/models/verify_email_request_dto.dart';
 /// Kimlik doğrulama repository arayüzü.
 abstract interface class AuthRepository {
   /// Yeni kullanıcı kaydı açar.
-  Future<UserSession> register(RegisterRequestDto request);
+  ///
+  /// NEDEN: Kayıt yanıtında token yoktur; sadece doğrulama adımı başlatılmış
+  /// olur. Başarılıysa değer döner, başarısızsa temiz mesajlı exception fırlatır.
+  Future<void> register(RegisterRequestDto request);
 
-  /// Mevcut kullanıcı ile giriş yapar.
+  /// Mevcut kullanıcı ile giriş yapar ve [UserSession] döner.
   Future<UserSession> login(LoginRequestDto request);
 
   /// E-posta doğrulama kodu (OTP) kontrol eder ve oturum oluşturur.
@@ -29,4 +32,3 @@ abstract interface class AuthRepository {
   /// Oturumu kapatır ve token'ı temizler.
   Future<void> logout();
 }
-

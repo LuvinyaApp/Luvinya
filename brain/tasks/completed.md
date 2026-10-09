@@ -41,3 +41,8 @@
   - **Navigasyon & Güvenlik:** `RegisterScreen` kayıt sonrasında oturumu bekletip kullanıcıyı doğrudan e-posta doğrulama ekranına yönlendirdi. Token yalnızca doğrulama başarılı olunca `flutter_secure_storage`'a yazıldı.
   - **Test & Doğrulama:** `test/email_verification_test.dart` birim testleri yazıldı, `./scripts/verify-brain.sh` sıfır hata/uyarı ile doğrulandı.
 
+
+## 📅 2026-10-08 (kapanan dal: ai/flutter-date-format-slash)
+- [x] Kesin YYYY/MM/DD tarih formatı kilitlendi; DateFormatter tireli formatları reddeder.
+- [x] RegisterRequestDto, sözleşme v1 + backend UserRegisterDTO alanlarını taşıyacak şekilde zenginleştirildi (name/username + birthDate/date çifti).
+- [x] Testler YYYY/MM/DD formatına göre güncellendi; verify-brain yeşil doğrulandı.

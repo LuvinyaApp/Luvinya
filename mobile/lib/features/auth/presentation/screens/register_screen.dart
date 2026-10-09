@@ -90,7 +90,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     setState(() => _isLoading = true);
 
-    final session = await ref.read(authControllerProvider.notifier).register(
+    final success = await ref.read(authControllerProvider.notifier).register(
           name: _nameController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text,
@@ -101,23 +101,27 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    if (session != null) {
-      // NEDEN: Kayıt sonrası kullanıcı doğrudan içeri alınmaz; e-postasına
-      // gönderilen 6 haneli OTP kodunu girmesi için doğrulama ekranına yönlendirilir.
+    if (success) {
+      // NEDEN: Kayıt yanıtı yalnızca onay mesajı içerir (token yok); kullanıcı
+      // e-postasına gönderilen 6 haneli OTP kodunu girmesi için doğrulama
+      // ekranına yönlendirilir. Oturum VerifyEmail sonrası açılır.
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(AppStrings.registerSuccessInfo),
+          backgroundColor: AppColors.sagePrimary,
+        ),
+      );
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => EmailVerificationScreen(
             email: _emailController.text.trim(),
             userName: _nameController.text.trim(),
-            sign: session.sign,
           ),
         ),
       );
     } else {
-      final authError = ref.read(authControllerProvider).error;
-      final errorMessage = authError != null
-          ? authError.toString().replaceFirst('Exception: ', '')
-          : AppStrings.registerErrorFallback;
+      final errorMessage = ref.read(authControllerProvider.notifier).lastErrorMessage ??
+          AppStrings.registerErrorFallback;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

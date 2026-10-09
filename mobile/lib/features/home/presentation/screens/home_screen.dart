@@ -18,12 +18,14 @@ import '../../../auth/presentation/widgets/minimal_button.dart';
 /// yaşar. Horoscope/Energy modülleri gelince bu ekran gerçek veriye bağlanacak.
 // TODO(BACKEND): Horoscope + Energy endpoint'leri canlanınca statik metinler backend verisiyle değişecek.
 class HomeScreen extends ConsumerWidget {
-  final String sign;
+  // NEDEN: Backend henüz burç (sign) üretmediği için alan opsiyoneldir;
+  // TODO(BACKEND) notunda horoscope modülü beklenmektedir.
+  final String? sign;
   final String? userName;
 
   const HomeScreen({
     super.key,
-    required this.sign,
+    this.sign,
     this.userName,
   });
 
@@ -81,7 +83,11 @@ class HomeScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          sign.toUpperCase(),
+                          // NEDEN: Backend sign verene kadar kartta yer tutucu
+                          // gösterilir; boş string yazılmaz.
+                          (sign != null && sign!.isNotEmpty)
+                              ? sign!.toUpperCase()
+                              : AppStrings.homeSunSignPending,
                           style: AppTypography.displayMedium
                               .copyWith(fontSize: 26),
                         ),

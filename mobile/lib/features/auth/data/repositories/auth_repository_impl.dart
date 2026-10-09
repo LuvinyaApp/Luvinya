@@ -1,12 +1,12 @@
 // Dosya: lib/features/auth/data/repositories/auth_repository_impl.dart
-// Amaç: Auth işlemlerini yürüten, hem canlı API hem de offline/mock modunu destekleyen repository.
-// Backend bağı: POST /api/auth/register & POST /api/auth/login (docs/api-contract.md)
+// Amaç: Auth işlemlerini yürüten, backend'e canlı bağlı repository uygulaması.
+// Backend bağı: POST /Auth/Register, /Auth/Login, /Auth/VerifyEmail (docs/api-contract.md v2)
 // Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
-import '../../../../core/mocks/auth_mock_data.mock.dart';
+import '../../../../core/network/api_error_parser.dart';
 import '../../../../core/storage/secure_storage_service.dart';
+import '../../../../core/utils/jwt_payload_parser.dart';
 import '../../domain/entities/user_session.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
@@ -18,48 +18,29 @@ import '../models/verify_email_request_dto.dart';
 
 /// Kimlik doğrulama repository uygulaması.
 ///
-/// NEDEN: Backend henüz yerelde veya sunucuda aktif değilken uygulamanın test
-/// edilebilmesi için 'Contract-Ready Mock Fallback' deseni uygulanmıştır.
-/// Sahte veri üretimi [AuthMockData] içinde izole edilmiştir.
-/// TODO(BACKEND): API canlanınca enableMockFallback varsayılanı false yapılıp mock dosyası silinecek.
+/// NEDEN (AGENTS.md Madde 7): Backend canlıya bağlandığı için mock/fallback
+/// üretimi production kodundan tamamen kaldırıldı. Ağ hataları yalnızca
+/// kullanıcıya temiz bir mesaja çevrilir, sahte veri ASLA döndürülmez.
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDatasource remoteDatasource;
   final SecureStorageService storageService;
 
-  // Mock modu bayrağı (sadece debug + bağlantı hatasında devreye girer)
-  final bool enableMockFallback;
-
   AuthRepositoryImpl({
     required this.remoteDatasource,
     required this.storageService,
-    this.enableMockFallback = true,
   });
 
-  /// Mock fallback'in çalışmasına izin verilip verilmediğini döner.
-  ///
-  /// NEDEN: Release APK'da sahte oturum açılmaması için mock sadece debug
-  /// modda ve sunucuya ulaşılamadığında çalışır.
-  bool get _mockAllowed => enableMockFallback && kDebugMode;
-
   @override
-  Future<UserSession> register(RegisterRequestDto request) async {
+  Future<void> register(RegisterRequestDto request) async {
     try {
+      // NEDEN: Kayıt yanıtında token yoktur; sadece başarı/beğeni kontrolü
+      // yapılır, ekrandaki OTP akışı zaten email ile yönlendirilir.
       final response = await remoteDatasource.register(request);
-      // NEDEN: E-posta doğrulaması tamamlanmadan token cihaza kalıcı kaydedilmez.
-      // Token kaydı yalnızca verifyEmail aşamasında gerçekleşir.
-      return UserSession(
-        userId: response.userId,
-        token: response.token,
-        sign: response.sign,
-        name: request.name,
-      );
-    } on DioException catch (dioError) {
-      // NEDEN: Sadece sunucu kapalı veya ulaşılamaz durumdaysa mock fallback devreye girer.
-      // Sunucudan dönen doğrulama hataları (400, 409 vs.) kullanıcıya iletilmelidir.
-      if (_mockAllowed && _isConnectionError(dioError)) {
-        return _simulateMockRegister(request);
+      if (response.message.isEmpty) {
+        throw Exception('Kayıt işlemi tamamlanamadı, lütfen tekrar dene.');
       }
-      rethrow;
+    } on DioException catch (dioError) {
+      throw Exception(ApiErrorParser.messageOf(dioError));
     }
   }
 
@@ -69,11 +50,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final response = await remoteDatasource.login(request);
       return await _persistSession(response);
     } on DioException catch (dioError) {
-      // NEDEN: Sadece sunucu kapalı veya ulaşılamaz durumdaysa mock fallback devreye girer.
-      if (_mockAllowed && _isConnectionError(dioError)) {
-        return _simulateMockLogin(request);
-      }
-      rethrow;
+      throw Exception(ApiErrorParser.messageOf(dioError));
     }
   }
 
@@ -86,11 +63,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final response = await remoteDatasource.verifyEmail(request);
       return await _persistSession(response, userName: userName);
     } on DioException catch (dioError) {
-      // NEDEN: Sadece sunucu kapalı veya ulaşılamaz durumdaysa mock fallback devreye girer.
-      if (_mockAllowed && _isConnectionError(dioError)) {
-        return _simulateMockVerifyEmail(request, userName: userName);
-      }
-      rethrow;
+      throw Exception(ApiErrorParser.messageOf(dioError));
     }
   }
 
@@ -99,29 +72,27 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       await remoteDatasource.resendVerificationCode(request);
     } on DioException catch (dioError) {
-      // NEDEN: Sadece sunucu kapalıysa mock fallback simülasyonu çalışır.
-      if (_mockAllowed && _isConnectionError(dioError)) {
-        await Future.delayed(const Duration(milliseconds: 500));
-        return;
-      }
-      rethrow;
+      throw Exception(ApiErrorParser.messageOf(dioError));
     }
   }
 
   @override
   Future<UserSession?> getActiveSession() async {
     final token = await storageService.getToken();
+    if (token == null || token.isEmpty) return null;
+
     final userId = await storageService.getUserId();
     final sign = await storageService.getUserSign();
 
-    if (token != null && userId != null && sign != null) {
-      return UserSession(
-        userId: userId,
-        token: token,
-        sign: sign,
-      );
-    }
-    return null;
+    return UserSession(
+      // NEDEN: userId saklanmamışsa JWT payload'ından yeniden çıkarılır;
+      // backend userId'yi ayrıca döndürmez.
+      userId: (userId != null && userId.isNotEmpty)
+          ? userId
+          : _userIdFromToken(token),
+      token: token,
+      sign: sign,
+    );
   }
 
   @override
@@ -134,47 +105,22 @@ class AuthRepositoryImpl implements AuthRepository {
     AuthResponseDto dto, {
     String? userName,
   }) async {
-    await storageService.saveToken(dto.token);
-    await storageService.saveUserMeta(userId: dto.userId, sign: dto.sign);
+    final userId = dto.userId;
+
+    await storageService.saveToken(dto.accessToken);
+    // NEDEN: userId backend'den ayrı gelmez; JWT'ten çıkarılıp ayrıca saklanır
+    // ki uygulama yeniden açıldığında token bozulmadan kimlik bilinsin.
+    await storageService.saveUserMeta(userId: userId);
+    // TODO(BACKEND): Backend sign (burç) üretene kadar boş bırakılır.
+    // Horoscope modülü açıldığında burası güncellenecek.
 
     return UserSession(
-      userId: dto.userId,
-      token: dto.token,
-      sign: dto.sign,
+      userId: userId,
+      token: dto.accessToken,
       name: userName,
     );
   }
 
-  /// Bağlantı hatası kontrolü (Sunucu henüz kapalı mı?).
-  bool _isConnectionError(DioException error) {
-    return error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.connectionError ||
-        error.type == DioExceptionType.unknown;
-  }
-
-  /// Backend hazır olana kadar offline test için simüle edilmiş kayıt.
-  Future<UserSession> _simulateMockRegister(RegisterRequestDto request) async {
-    // NEDEN: 600ms yapay gecikme gerçekçi UI yükleme hissi verir.
-    await Future.delayed(const Duration(milliseconds: 600));
-    // NEDEN: Sahte veri üretimi izole mock dosyasındadır, burada hesap yapılmaz.
-    return AuthMockData.mockRegister(request);
-  }
-
-  /// Backend hazır olana kadar offline test için simüle edilmiş giriş.
-  Future<UserSession> _simulateMockLogin(LoginRequestDto request) async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    final mockDto = AuthMockData.mockLoginDto(request);
-    return _persistSession(mockDto);
-  }
-
-  /// Backend hazır olana kadar offline test için simüle edilmiş e-posta doğrulama.
-  Future<UserSession> _simulateMockVerifyEmail(
-    VerifyEmailRequestDto request, {
-    String? userName,
-  }) async {
-    // NEDEN: 500ms yapay gecikme gerçekçi ağ hissi verir.
-    await Future.delayed(const Duration(milliseconds: 500));
-    final mockDto = AuthMockData.mockVerifyDto(request);
-    return _persistSession(mockDto, userName: userName);
-  }
+  /// Token'dan kullanıcı id çıkarır (JWT payload -> nameid claim).
+  String _userIdFromToken(String token) => JwtPayloadParser.userIdOf(token);
 }

@@ -1,6 +1,6 @@
 // Dosya: lib/features/auth/presentation/controllers/auth_provider.dart
 // Amaç: Giriş, kayıt ve oturum durumunu yöneten Riverpod controller.
-// Backend bağı: AuthRepository üzerinden docs/api-contract.md uç noktaları
+// Backend bağı: AuthRepository üzerinden /Auth/Register, /Auth/Login, /Auth/VerifyEmail
 // Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +24,6 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepositoryImpl(
     remoteDatasource: datasource,
     storageService: storageService,
-    enableMockFallback: true, // Backend hazır olana kadar offline denemeyi sağlar
   );
 });
 
@@ -54,10 +53,12 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
   }
 
   /// Kullanıcı girişi yapar.
-  Future<bool> login({required String email, required String password}) async {
+  ///
+  /// NEDEN: Backend girişte kullanıcı adı (username) bekler; e-posta değil.
+  Future<bool> login({required String username, required String password}) async {
     state = const AsyncValue.loading();
     try {
-      final request = LoginRequestDto(email: email, password: password);
+      final request = LoginRequestDto(username: username, password: password);
       final session = await _repository.login(request);
       state = AsyncValue.data(session);
       return true;
@@ -69,11 +70,11 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
 
   /// Yeni kullanıcı kaydı oluşturur.
   ///
-  /// NEDEN: E-posta doğrulaması akışında, kayıt başarılı olduğunda doğrudan
-  /// 'state = AsyncValue.data(session)' yapılmaz, çünkü AuthGate bunu dinler ve
-  /// kullanıcıyı e-posta doğrulamadan Dashboard'a geçirir. Bunun yerine session döner,
-  /// oturum doğrulanana kadar geçici tutulur ve UI EmailVerificationScreen'e yönlendirir.
-  Future<UserSession?> register({
+  /// NEDEN: Kayıt yanıtında token DÖNMEZ (backend sadece onay mesajı döner);
+  /// kullanıcı e-postasına gelen OTP kodunu VerifyEmail ile onaylayınca
+  /// oturum açılır. Bu yüzden burada state'e oturum yazılmaz, sadece
+  /// başarı/başarısızlık döner; ekran EmailVerificationScreen'e yönlendirir.
+  Future<bool> register({
     required String name,
     required String email,
     required String password,
@@ -89,12 +90,12 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
         birthDate: birthDate,
         gender: gender,
       );
-      final session = await _repository.register(request);
+      await _repository.register(request);
       state = const AsyncValue.data(null);
-      return session;
+      return true;
     } catch (e, st) {
       state = AsyncValue.error(e, st);
-      return null;
+      return false;
     }
   }
 
@@ -117,14 +118,26 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
   }
 
   /// Doğrulama kodunu tekrar e-postaya gönderir.
+  ///
+  /// NEDEN: state'e dokunmaz; OTP ekranındaki geri sayım/tekrar gönderim
+  /// durumu ayrı controller (EmailVerificationController) tarafından yönetilir.
   Future<bool> resendVerificationCode(String email) async {
     try {
       final request = ResendCodeRequestDto(email: email);
       await _repository.resendVerificationCode(request);
       return true;
-    } catch (e) {
+    } catch (_) {
       return false;
     }
+  }
+
+  /// Son başarısız işlemden gelen temiz hata mesajını döner.
+  String? get lastErrorMessage {
+    final error = state.error;
+    if (error == null) return null;
+    // NEDEN: Repository Exception temiz mesajla fırlatır; 'Exception: ' öneki
+    // kullanıcıdan gizlenir.
+    return error.toString().replaceFirst('Exception: ', '');
   }
 
   /// Oturumu kapatır.

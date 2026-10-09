@@ -23,13 +23,13 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _usernameController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -40,7 +40,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _isLoading = true);
 
     final success = await ref.read(authControllerProvider.notifier).login(
-          email: _emailController.text.trim(),
+          username: _usernameController.text.trim(),
           password: _passwordController.text,
         );
 
@@ -57,10 +57,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       // Giriş yapıldığında root'a veya ana sayfaya dön
       Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
-      final authError = ref.read(authControllerProvider).error;
-      final errorMessage = authError != null
-          ? authError.toString().replaceFirst('Exception: ', '')
-          : AppStrings.loginErrorFallback;
+      // NEDEN: Backend'in döndürdüğü spesifik mesaj varsa onu göster;
+      // yoksa kullanıcıya dönük yedek metne düş.
+      final errorMessage = ref.read(authControllerProvider.notifier).lastErrorMessage ??
+          AppStrings.loginErrorFallback;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -118,17 +118,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   child: Column(
                     children: [
+                      // NEDEN: Backend girişi kullanıcı adıyla yapar (e-posta ile
+                      // eşleşme yok), bu yüzden alan username bekler.
                       MinimalTextField(
-                        label: AppStrings.emailLabel,
-                        hint: AppStrings.emailHint,
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
+                        label: AppStrings.usernameLabel,
+                        hint: AppStrings.usernameHint,
+                        controller: _usernameController,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Lütfen e-posta adresini gir.';
-                          }
-                          if (!value.contains('@')) {
-                            return 'Geçerli bir e-posta adresi gir.';
+                            return 'Lütfen kullanıcı adını gir.';
                           }
                           return null;
                         },
