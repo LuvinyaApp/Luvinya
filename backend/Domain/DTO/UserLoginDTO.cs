@@ -4,9 +4,9 @@ using System.Text;
 
 namespace Domain.DTO
 {
-    public struct UserLoginDTO(string username, string password)
+    public readonly struct UserLoginDTO(string username, string password)
     {
         public string Username { get; init; } = username;
-        public string Password { get; set; } = password;
+        public string Password { get; init; } = password;
     }
 }
