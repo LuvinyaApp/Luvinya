@@ -17,6 +17,9 @@ final dioClientProvider = Provider<Dio>((ref) {
 /// Tekil Dio istemcisini yapılandırıp döndürür.
 ///
 /// [baseUrlOverride] testlerde sahte sunucu için kullanılır.
+///
+/// NEDEN: Backend /api prefix'i KULLANMAZ ve port 5073'te dinler; base URL
+/// ApiPaths.baseUrl üzerinden tek merkezden yönetilir.
 Dio createDioClient(SecureStorageService storageService,
     {String? baseUrlOverride}) {
   final dio = Dio(
@@ -43,7 +46,9 @@ Dio createDioClient(SecureStorageService storageService,
         return handler.next(options);
       },
       onError: (DioException error, handler) async {
-        // NEDEN: 401 Unauthorized durumunda oturum temizlenir ve kullanıcı login'e düşürülür.
+        // NEDEN: 401 Unauthorized durumunda oturum temizlenir ve kullanıcı login'e düşülür.
+        // TODO(BACKEND): Access token 15 dk geçerli (TokenService); refresh
+        // endpoint'i eklenene kadar süre dolunca kullanıcı yeniden giriş yapar.
         if (error.response?.statusCode == 401) {
           await storageService.clearAuth();
         }

@@ -14,6 +14,12 @@ abstract final class AppStrings {
   static const String genericError = 'Bir hata oldu, tekrar dene';
   static const String noConnection = 'İnternet bağlantınızı kontrol edin';
   static const String lastCachedData = 'Önbellekteki son veri';
+  static const String tooManyRequests =
+      'Çok fazla istek gönderildi, lütfen biraz bekle.';
+  // NEDEN: Backend'de henüz tanımlı olmayan uç noktalara (resend-code vb.)
+  // gelen 404'ler için kullanıcıya dönük temiz mesaj.
+  static const String endpointNotAvailable =
+      'Bu özellik şu anda aktif değil, birazdan tekrar dene.';
 
   // Karşılama
   static const String welcomeTitle = 'Luvinya';
@@ -29,17 +35,21 @@ abstract final class AppStrings {
   static const String loginSubtitle = 'Dingin alanına güvenle giriş yap.';
   static const String emailLabel = 'E-posta Adresi';
   static const String emailHint = 'ornek@email.com';
+  // NEDEN: Backend girişi kullanıcı adıyla yapar (UserManager.GirisYap sadece
+  // Username alanına bakar), e-posta ile eşleşme yoktur.
+  static const String usernameLabel = 'Kullanıcı Adı';
+  static const String usernameHint = 'Kayıtta kullandığın kullanıcı adın';
   static const String passwordLabel = 'Şifre';
   static const String passwordHint = '••••••••';
   static const String loginButton = 'Giriş Yap';
   static const String forgotPassword = 'Şifremi unuttum?';
   static const String forgotPasswordInfo =
-      'Şifre sıfırlama bağlantısı e-postana gönderildi.';
+      'Şifre sıfırlama özelliği yakında aktif olacak.';
   static const String noAccountYet = 'Henüz bir hesabın yok mu? ';
   static const String registerNow = 'Hemen Kaydol';
   static const String loginSuccess = 'Giriş başarılı, dingin alanına hoş geldin.';
   static const String loginErrorFallback =
-      'E-posta veya şifre hatalı, lütfen kontrol et.';
+      'Kullanıcı adı veya şifre hatalı, lütfen kontrol et.';
 
   // Kayıt
   static const String registerTitle = 'Profilini Oluştur';
@@ -71,11 +81,21 @@ abstract final class AppStrings {
   static const String codeSending = 'Kod Gönderiliyor...';
   static const String codeResend = 'Kodu Tekrar Gönder';
   static const String verifiedTitle = 'Hesabın Doğrulandı';
+  // NEDEN: Backend verify-email yanıtında burç (sign) döndürmez; karşılama
+  // metni burçsuz hazırlandı.
+  // TODO(BACKEND): Backend sign ürettiğinde bu metin güncellenecek.
+  static const String verifiedBody =
+      'Göksel profilin aktif edildi.\nArtık Luvinya alanına geçebilirsin ✦';
+  static const String registerSuccessInfo =
+      'Kayıt talebin alındı! E-postana gönderdiğimiz 6 haneli kodu gir.';
 
   // Ana ekran (geçici dashboard)
   static const String homeGreetingFallback = 'Hoş Geldin';
   static const String homeEnergyNote = 'Bugün enerjin dengeli ve dingin.';
   static const String homeSunSign = 'GÜNEŞ BURCUN';
+  // NEDEN: Backend henüz burç (sign) üretmediği için kartta yer tutucu metin
+  // kullanılır. TODO(BACKEND): Horoscope modülü açıldığında gerçek burç gelecek.
+  static const String homeSunSignPending = 'Yakında';
   static const String homeComingSoon =
       'Burç yorumları ve Yin-Yang enerji dengesi modülleri hazırlanıyor.';
   static const String logout = 'Oturumu Kapat';

@@ -1,47 +1,39 @@
-# Luvinya API Contract v1 (MVP)
+# Luvinya API Contract v2 (MVP)
 
 > Tek doğruluk kaynağı. Kod değil bu dosya haklıdır.
-> Backend: C# ASP.NET Core 8 + JSON dosya DB
+> Backend: C# ASP.NET Core (net10) + Redis (geçici kullanıcı) + RabbitMQ (e-posta kuyruğu) + JSON dosya DB (`kullanicilar.json`)
 > Mobil: Flutter (Dart) -> Dio ile tüketir.
+> v2 tarihi: 2026-10-09. Bu sürüm, backend'in **gerçekleşen** koduyla senkronlanmıştır (v1'den büyük sapmalar var, bkz Bölüm 7).
 > Değişiklikte bu dosyayı + Swagger'ı aynı PR'da güncelle.
 
 ## 0. Ortak Kurallar
 
-- Base URL (emulator): `http://10.0.2.2:5000/api`
-- Swagger (local): `http://localhost:5000/swagger`
-- Response zarfı (tüm 200 cevaplar):
+- Base URL (emulator): `http://10.0.2.2:5073`
+  - **NOT (v2):** Backend `launchSettings.json` http profilinde port **5073**'te dinler. v1'deki 5000 YANLIŞTIR.
+  - **NOT (v2):** Route'larda `/api` prefix'i **YOK**. Uçlar `/Auth/Register` şeklindedir (ASP.NET Core routing case-insensitive: `/auth/register` da çalışır).
+- Swagger (local): `http://localhost:5073/swagger` (sadece Development ortamında açık).
+- Response zarfı **YOK**: Backend `{ success, data, message }` zarfı KULLANMAZ. Her endpoint kendi anonim gövdesini döner (camelCase).
+- Hata formatı: `BadRequest("metin")` / `Unauthorized("metin")` -> HTTP 400/401 + **düz string gövde** (Accept: application/json iken tırnaklı JSON string literali).
+- Tarih: `YYYY/MM/DD` (slash kilit, tire yasak). `SecurityHelper.TarihGecerliMi` bunu zorlar.
+- C# PascalCase -> JSON camelCase. Enum'lar **sayı** olarak serialize edilir (Program.cs'de `JsonStringEnumConverter` YOK).
+- Token: `TokenService.CreateToken` -> access token **15 dakika** geçerli; ayrıca refresh token üretilir (7 gün) ve kullanıcı kaydına yazılır, **ancak refresh endpoint'i henüz yoktur**.
+- TODO(BACKEND): Access token süresi dolduğunda Flutter 401 alıp oturumu temizler; refresh endpoint eklenince kalıcı oturum mümkün olacak.
 
-```json
-{
-  "success": true,
-  "data": {},
-  "message": null
-}
-```
+## 1. Auth (backend: `WebAPI/Controllers/AuthController.cs`, route prefix `Auth`)
 
-- Hata: `400` validation, `401` unauthorized, `404` yok, `500` sunucu.
-- Tarih: `YYYY/MM/DD` (kesin kural: slash '/' kullanılır, tire '-' kullanılmaz), zaman: ISO8601 UTC.
-- Burç `sign`: küçük İngilizce: `aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius, capricorn, aquarius, pisces`.
-- C# PascalCase -> JSON camelCase (`JsonNamingPolicy.CamelCase`), Dart aynı ismi kullanır.
-- Versiyon: `/api/v1/...` yok, MVP `/api/...`. Breaking change v2'de prefix'lenir.
+### POST /Auth/Register
 
-## 1. Auth
+> Amaç: Kaydı başlatır. Kullanıcı **kalıcı olarak kaydedilmez**; Redis'te 15 dakikalık `pending:{email}` anahtarıyla tutulur, 6 haneli OTP kodu RabbitMQ kuyruğuna (`email-dogrulama-kuyrugu`) yazılır. Token **dönmez**.
 
-### POST /api/auth/register
-
-> **NOT (Frontend Güncellemesi):** Mobil tarafta doğum saati (`birthTime`) ve doğum yeri (`birthPlace`) alanları kaldırılmış, yerine kullanıcı cinsiyetini belirten `gender` alanı (`female`, `male`, `other`) eklenmiştir.
-
-C# DTO:
+C# DTO (`Domain/DTO/UserRegisterDTO.cs`):
 
 ```csharp
-// Dosya: Dtos/Auth/RegisterRequest.cs
-// Amaç: Yeni kullanıcı kaydı, doğum tarihi ve cinsiyet profili oluşturmak için şart.
-public record RegisterRequest(
-    string Name,        // min 2
-    string Email,       // unique
-    string Password,    // min 6, BCrypt ile hashlenir
-    string BirthDate,   // YYYY/MM/DD
-    string Gender       // "female", "male", "other"
+public readonly struct UserRegisterDTO(
+    string Username,   // min 2, unique
+    string Email,      // unique
+    string Password,   // HMACSHA512 hash/salt ile saklanır
+    string Date,       // YYYY/MM/DD
+    Gender Gender      // enum sayı: Erkek=1, Kadın=2, Belirtilmemiş=3
 );
 ```
 
@@ -49,271 +41,139 @@ Request JSON:
 
 ```json
 {
-  "name": "Merve",
+  "username": "merve",
   "email": "merve@mail.com",
   "password": "123456",
-  "birthDate": "2000/05/12",
-  "gender": "female"
+  "date": "2000/05/12",
+  "gender": 2
 }
 ```
 
-Response 200 `data`:
+- **NOT (v2):** `name`/`birthDate` alanları YOK; backend `username` ve `date` bekler.
+- **NOT (v2):** `gender` string (`"female"`) değil **sayı** olmalıdır; string gönderilirse model bağlama 400 döner.
+
+Response 200 (anonim):
 
 ```json
 {
-  "success": true,
-  "data": {
-    "userId": "guid",
-    "token": "jwt...",
-    "sign": "taurus"
-  },
-  "message": null
+  "message": "Kayıt talebiniz alındı. E-posta adresinize gönderilen doğrulama kodunu giriniz.",
+  "verificationCodeDebug": "849201"
 }
 ```
 
-### POST /api/auth/login
+- `verificationCodeDebug`: backend geliştiricisinin manuel testi içindir; mobil uygulama bunu ASLA göstermez/saklamaz.
 
-```json
-{ "email": "merve@mail.com", "password": "123456" }
-```
-Response aynı zarf. Yanlış şifrede 401 + `{"success":false,"message":"Email veya şifre hatalı"}`.
+Hatalar (düz string gövde):
+- `400`: `Bu e-posta adresi zaten sistemde kayıtlı!` / `Bu kullanıcı adı daha önce alınmış, lütfen başka bir tane deneyin!` / e-posta-tarih-cinsiyet doğrulama mesajları.
 
-Flutter notu: `token` -> `flutter_secure_storage` key `jwt`. Her istekte `Authorization: Bearer <token>`.
+### POST /Auth/Login
 
-### POST /api/auth/verify-email
+> **NOT (v2):** Giriş **kullanıcı adı** ile yapılır. `UserManager.GirisYap` sadece `Username` alanına bakar; e-posta ile eşleşme YOKTUR.
 
-> **Amaç:** Kayıt sonrası e-postaya gönderilen 6 haneli doğrulama kodunu (OTP) doğrular ve oturum açma token'ını döner.
-
-C# DTO:
+C# DTO (`Domain/DTO/UserLoginDTO.cs`):
 
 ```csharp
-// Dosya: Dtos/Auth/VerifyEmailRequest.cs
-// Amaç: E-posta doğrulama kodu kontrolü.
-public record VerifyEmailRequest(
-    string Email,
-    string Code // 6 haneli kod (örn: "849201")
-);
+public readonly struct UserLoginDTO(string Username, string Password);
 ```
 
 Request JSON:
 
 ```json
-{
-  "email": "merve@mail.com",
-  "code": "849201"
-}
+{ "username": "merve", "password": "123456" }
 ```
 
-Response 200 `data`:
+Response 200 (anonim):
 
 ```json
 {
-  "success": true,
-  "data": {
-    "userId": "guid",
-    "token": "jwt...",
-    "sign": "taurus"
-  },
-  "message": "E-posta başarıyla doğrulandı."
+  "message": "Giriş işlemi başarıyla tamamlandı!",
+  "accessToken": "jwt...",
+  "refreshToken": "base64..."
 }
 ```
 
-Hatalar:
-- `400 Bad Request`: `{"success": false, "data": null, "message": "Geçersiz veya süresi dolmuş doğrulama kodu."}`
+- **NOT (v2):** `userId` ve `sign` dönmez. userId yalnızca access token payload'ındaki `nameid` claim'indedir; Flutter bunu JWT decode ile alır.
+- Hata: `401` + `Kullanıcı adı veya şifre hatalı!`
 
-### POST /api/auth/resend-code
+### POST /Auth/VerifyEmail
 
-> **Amaç:** Süresi dolan veya ulaşmayan doğrulama kodunu yeniden e-postaya gönderir (60s cooldown).
+> Amaç: Redis'teki bekleyen kaydı onaylar, kalıcı kullanıcıyı `kullanicilar.json`'a yazar, pending kaydını siler ve token döner.
 
-C# DTO:
+C# DTO (`Domain/DTO/VerifyEmailDTO.cs`):
 
 ```csharp
-// Dosya: Dtos/Auth/ResendCodeRequest.cs
-public record ResendCodeRequest(
-    string Email
-);
+public readonly struct VerifyEmailDTO(string Email, string Code);
 ```
 
 Request JSON:
 
 ```json
-{
-  "email": "merve@mail.com"
-}
+{ "email": "merve@mail.com", "code": "849201" }
 ```
 
-Response 200 `data`:
+Response 200 (anonim):
 
 ```json
 {
-  "success": true,
-  "data": null,
-  "message": "Doğrulama kodu tekrar gönderildi."
+  "message": "E-posta başarıyla doğrulandı, hesap aktif edildi!",
+  "accessToken": "jwt...",
+  "refreshToken": "base64..."
 }
 ```
 
-Hatalar:
-- `429 Too Many Requests`: `{"success": false, "data": null, "message": "Lütfen yeni kod istemeden önce 60 saniye bekleyin."}`
+Hatalar (düz string gövde):
+- `400`: `E-posta adresi ve doğrulama kodu boş bırakılamaz!`
+- `400`: `Bu e-posta adresine ait bekleyen bir kayıt bulunamadı veya süresi dolmuş.`
+- `400`: `Doğrulama kodunun süresi dolmuş. Lütfen tekrar kayıt olun.`
+- `400`: `Girilen doğrulama kodu hatalı!`
 
-## 2. Günlük Burç
+### POST /Auth/ResendCode
 
-### GET /api/horoscope/daily?sign=taurus
+> **DURUM: YOK.** v1 sözleşmesinde vardı; backend'de implemente edilmedi.
+> Flutter tarafı buton akışını korur; backend eklenene kadar istek 404 döner.
+> TODO(BACKEND): 60 saniye cooldown ile kod yeniden üretip kuyruğa atacak endpoint eklenecek.
 
-Auth: gerekli (401 yoksa).
+### GET /Profile/BilgilerimiGetir (Auth: gerekli)
 
-C# DTO:
+> Amaç: JWT doğrulamasını (koruma kapısını) sınamak için örnek korumalı uç.
 
-```csharp
-// Dtos/Horoscope/DailyHoroscopeDto.cs
-// NEDEN: `score` 0-100, UI yıldız + progress bar için. `luckyColor` hex, Flutter Color() ile parse eder.
-public record DailyHoroscopeDto(
-    string Sign,
-    string Date,        // YYYY/MM/DD
-    string Title,
-    string Comment,     // 2-3 cümle, şablon bazlı (AI yok)
-    int Score,          // 0-100
-    string LuckyColor,  // "#E8B4B8"
-    string LuckyNumber
-);
-```
-
-Response:
+Response 200 (anonim):
 
 ```json
 {
-  "success": true,
-  "data": {
-    "sign": "taurus",
-    "date": "2026/10/07",
-    "title": "Sakin ve üretken gün",
-    "comment": "Bugün Venüs seni destekliyor...",
-    "score": 82,
-    "luckyColor": "#E8B4B8",
-    "luckyNumber": "7"
-  },
-  "message": null
+  "mesaj": "...",
+  "girisYapanAdam": { "id": "guid", "kullaniciAdi": "merve", "mail": "merve@mail.com" }
 }
 ```
 
-Dart model: `lib/features/horoscope/data/horoscope_model.dart` `fromJson` aynı alanlar.
+## 2-5. Astroloji / Enerji / I Ching / Yoga
 
-## 3. Enerji Dengesi (Yin-Yang)
+> **DURUM: YOK.** Backend'de `Horoscope/Energy/Iching/Yoga` controller'ları henüz mevcut değildir.
+> Flutter tarafında yollar `ApiPaths` içinde rezerve edilmiştir ve TODO(BACKEND) ile işaretlidir.
+> Bu modüller eklenince v1'deki DTO şemaları temel alınıp buraya taşınacak.
 
-### GET /api/energy/today?userId={guid}
-
-C# DTO:
-
-```csharp
-// Dtos/Energy/EnergyDto.cs
-// NEDEN: Backend 0-10 gönderirse Flutter x10 yapar. Sözleşme: 0-100 gönder, dönüşüm yok.
-public record EnergyDto(
-    string Date, // YYYY/MM/DD
-    int Yin,   // 0-100
-    int Yang,  // 0-100, toplam 100 olmak zorunda değil
-    string Tip, // "yin_agirlikli" | "dengeli" | "yang_agirlikli"
-    string Oneri // tek cümle yoga/ritüel önerisi
-);
-```
-
-Response:
-
-```json
-{
-  "success": true,
-  "data": {
-    "date": "2026/10/07",
-    "yin": 65,
-    "yang": 35,
-    "tip": "yin_agirlikli",
-    "oneri": "Sabah 10 dk güneş selamlaması yap."
-  },
-  "message": null
-}
-```
-
-## 4. I Ching
-
-### POST /api/iching/cast
-
-Request:
-
-```json
-{ "userId": "guid", "question": "Bugün önemli kararı vermeli miyim?" }
-```
-
-C# DTO:
-
-```csharp
-public record IchingResultDto(int Number, string Name, string Summary, string Advice);
-```
-
-Response:
-
-```json
-{
-  "success": true,
-  "data": {
-    "number": 8,
-    "name": "Bi - Birlik",
-    "summary": "Uyum arayışı...",
-    "advice": "Acele etme, birleş."
-  },
-  "message": null
-}
-```
-
-NEDEN: `number` 1-64 arası hexagram no. Flutter lokalde isim listesi tutmaz, backend'den geleni gösterir.
-
-## 5. Yoga Listesi
-
-### GET /api/yoga/list?mood=yorgun
-
-`mood`: `yorgun | stresli | mutlu | dengesiz | enerjik`
-
-Response:
-
-```json
-{
-  "success": true,
-  "data": [
-    {
-      "id": "y1",
-      "title": "10 dk Yin Yoga",
-      "durationMin": 10,
-      "level": "baslangic",
-      "videoUrl": "https://...",
-      "mood": "yorgun"
-    }
-  ],
-  "message": null
-}
-```
-
-Flutter: `videoUrl` boşsa kartta `play` gösterme. Offline için Hive cache.
-
-## 6. Backend Beklenen Dosya Yapısı (Arkadaşın için)
+## 6. Backend Beklenen Dosya Yapısı (gerçekleşen)
 
 ```text
 backend/
-  src/Luvinya.Api/
-    Program.cs            // port 5000, Swagger, JWT, CORS, CamelCase JSON
-    Controllers/AuthController.cs
-    Controllers/HoroscopeController.cs
-    Controllers/EnergyController.cs
-    Controllers/IchingController.cs
-    Controllers/YogaController.cs
-    Dtos/...              // bu dosyadaki record'lar birebir
-    Data/
-      AppDbContext.cs  // YOK - JSON dosya DB kullanılıyor
-      users.json       // kullanıcılar (id, name, email, hash, birth*)
-      horoscopes.json  // 12 burç x yorum şablonları
-      iching.json      // 64 hexagram
-      yoga.json        // video listesi
-    Services/JsonDb.cs // dosya oku/yaz, lock'lu, atomic write (temp + move)
-  README.md               // tek komut: dotnet run --project src/Luvinya.Api
+  Domain/       # User, PendingUser, Gender, DTO'lar
+  Manager/      # UserManager, PendingUserManager, Mappers
+  Service/      # JsonService, RedisService, RabbitMqService, EmailService, TokenService, SecurityHelper
+  WebAPI/       # Program.cs, Controllers/(Auth, Profile), appsettings.json, launchSettings.json
 ```
 
-Seed: en az 12 burç x 7 günlük yorum + 5 yoga videosu `HasData` ile.
+## 7. v1 -> v2 Fark Özeti (Frontend'in uyarladığı noktalar)
+
+| Konu | v1 (eski sözleşmede) | v2 (gerçek backend) |
+| :--- | :--- | :--- |
+| Base URL | `http://10.0.2.2:5000/api` | `http://10.0.2.2:5073` (prefix yok) |
+| Response zarfı | `{success,data,message}` | Yok; anonim gövde + düz string hata |
+| Register | `{name,birthDate,gender:string}` -> token döner | `{username,date,gender:int}` -> token DÖNMEZ |
+| Login | `email` | `username` |
+| VerifyEmail yanıt | `{userId,token,sign}` | `{message,accessToken,refreshToken}` |
+| Burç (sign) | Register yanıtında | Hiçbir yanıtta YOK (TODO) |
+| Resend code | 200 / 429 | Endpoint YOK (404) |
+| Token süresi | 7 gün | 15 dakika (refresh endpoint yok) |
 
 ---
-v1 kilit: 2026-10-07. Sonraki değişimde versiyon artır + AGENTS.md 4. maddeye uy.
+v2 kilit: 2026-10-09 (frontend senkronu: `ai/flutter-backend-sync`). Sonraki değişimde versiyon artır + AGENTS.md Bölüm 9'a uy.

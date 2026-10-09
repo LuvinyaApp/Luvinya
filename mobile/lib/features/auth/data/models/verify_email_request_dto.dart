@@ -1,11 +1,11 @@
 // Dosya: lib/features/auth/data/models/verify_email_request_dto.dart
-// Amaç: E-posta doğrulama kodu (OTP) gönderim isteği DTO modeli.
-// Backend bağı: POST /api/auth/verify-email (bkz docs/api-contract.md Bölüm 1)
+// Amaç: E-posta doğrulama kodu (OTP) onay isteği DTO modeli.
+// Backend bağı: POST /Auth/VerifyEmail (bkz docs/api-contract.md v2)
 // Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.
 
 /// E-posta doğrulama kodu için backend'e gönderilen istek gövdesi.
 ///
-/// Backend DTO: VerifyEmailRequest v1
+/// Backend DTO: VerifyEmailDTO(email, code)
 class VerifyEmailRequestDto {
   final String email;
   final String code;
@@ -21,13 +21,5 @@ class VerifyEmailRequestDto {
       'email': email,
       'code': code,
     };
-  }
-
-  /// JSON verisinden DTO oluşturur.
-  factory VerifyEmailRequestDto.fromJson(Map<String, dynamic> json) {
-    return VerifyEmailRequestDto(
-      email: json['email'] as String? ?? '',
-      code: json['code'] as String? ?? '',
-    );
   }
 }

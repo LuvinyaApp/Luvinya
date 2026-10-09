@@ -115,9 +115,12 @@ class EmailVerificationController extends StateNotifier<EmailVerificationState> 
       state = state.copyWith(isLoading: false, isSuccess: true);
       return true;
     } else {
+      // NEDEN: Backend'in döndürdüğü spesifik mesaj (örn: "Girilen doğrulama
+      // kodu hatalı!") varsa onu gösterilir; yoksa genel uyarı metnine düşülür.
+      final backendMessage = _authController.lastErrorMessage;
       state = state.copyWith(
         isLoading: false,
-        errorMessage: AppStrings.codeInvalid,
+        errorMessage: backendMessage ?? AppStrings.codeInvalid,
       );
       return false;
     }

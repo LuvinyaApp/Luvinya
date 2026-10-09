@@ -1,9 +1,5 @@
 {
-  "success": true,
-  "data": {
-    "userId": "a7b3c2d1-e5f6-4a1b-9c2d-3e4f5a6b7c8d",
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJtZXJ2ZUBtYWlsLmNvbSIsIm5hbWUiOiJNZXJ2ZSIsImV4cCI6MTgwMDAwMDAwMH0.mock_token_signature",
-    "sign": "taurus"
-  },
-  "message": null
+  "message": "Giriş işlemi başarıyla tamamlandı!",
+  "accessToken": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiJhN2IzYzJkMS1lNWY2LTRhMWItOWMyZC0zZTRmNWE2YjdjOGQiLCJ1bmlxdWVfbmFtZSI6Im1lcnZlIiwiZW1haWwiOiJtZXJ2ZUBtYWlsLmNvbSJ9.mock_signature",
+  "refreshToken": "mock_refresh_token_base64_64_bytes"
 }

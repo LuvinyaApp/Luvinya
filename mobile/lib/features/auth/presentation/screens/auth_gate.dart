@@ -26,6 +26,8 @@ class AuthGate extends ConsumerWidget {
       error: (_, _) => const WelcomeScreen(),
       data: (session) {
         if (session != null && session.isAuthenticated) {
+          // NEDEN: Backend henüz burç (sign) döndürmediği için alan opsiyonel
+          // geçilir; TODO(BACKEND): horoscope modülü açıldığında burç zorunlu olacak.
           return HomeScreen(
             sign: session.sign,
             userName: session.name,
