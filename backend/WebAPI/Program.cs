@@ -113,8 +113,13 @@ builder.Services.AddScoped<IMapper<UserRegisterDTO, PendingUser>, UserRegisterDt
 
 //SQL
 
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer("Server=localhost;Database=LuvinyaDb;Trusted_Connection=True;TrustServerCertificate=True;"));
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                           ?? "Server=localhost;Database=LuvinyaDb;Trusted_Connection=True;TrustServerCertificate=True;";
+    options.UseSqlServer(connectionString);
+});
 
 
 builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<AppDbContext>());
@@ -137,6 +142,12 @@ builder.Services.AddScoped<PendingUserManager>();
 // ==========================================
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.EnsureCreated();
+}
 
 if (app.Environment.IsDevelopment())
 {

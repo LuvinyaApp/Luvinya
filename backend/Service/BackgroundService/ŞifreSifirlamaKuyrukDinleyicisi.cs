@@ -16,7 +16,7 @@ public class SifreSifirlamaKuyrukDinleyicisi : BackgroundService
     private readonly IServiceProvider _serviceProvider;
     private readonly IConfiguration _configuration;
     private readonly ILogger<SifreSifirlamaKuyrukDinleyicisi> _logger;
-    // DİKKAT: Kuyruk adını özel olarak ayırdık!
+
     private const string KuyrukAdi = "sifre-sifirlama-kuyrugu";
 
     public SifreSifirlamaKuyrukDinleyicisi(
@@ -69,7 +69,7 @@ public class SifreSifirlamaKuyrukDinleyicisi : BackgroundService
 
             try
             {
-                // Mail başlığı artık "Hoş geldin" değil, "Şifre Sıfırlama" oldu
+
                 await emailService.EpostaGonderAsync(emailPaketi.Email, "Luvinya Güvenlik Kodu 🔐", html);
                 _logger.LogInformation("Şifre sıfırlama maili başarıyla iletildi: {Email}", emailPaketi.Email);
                 await channel.BasicAckAsync(deliveryTag: ea.DeliveryTag, multiple: false);
@@ -100,8 +100,8 @@ public class SifreSifirlamaKuyrukDinleyicisi : BackgroundService
                 </tr>
                 <tr>
                     <td style=""padding: 30px 30px 10px 30px;"">
-                        <div style=""display: inline-block; background: #fff0f0; border: 1px solid #ffcccc; border-radius: 16px; padding: 10px 14px; margin-bottom: 12px;"">
-                            <span style=""font-size: 34px; line-height: 1;"">🔐</span>
+                        <div style=""margin-bottom: 16px;"">
+                            <img src=""https://i.hizliresim.com/s1dgyni9.png"" alt=""Luvinya Logo"" width=""120"" style=""display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);"" />
                         </div>
                         <div style=""font-size: 13px; letter-spacing: 7px; color: #405d45; font-weight: 700; text-transform: uppercase; margin-bottom: 16px;"">
                             L U V I N Y A
