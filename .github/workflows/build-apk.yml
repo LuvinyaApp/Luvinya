@@ -29,6 +29,13 @@ on:
 permissions:
   contents: write
 
+env:
+  # NEDEN: Backend 2026-10-10'dan itibaren VPS'te yasiyor (vds-winterus).
+  # Tailscale Funnel ile Let's Encrypt sertifikasi alip public HTTPS'e acildi:
+  # https://vds-winterus.akita-alewife.ts.net
+  # (Tailscale edge IP'leri uzerinden sunulur; sertifika 90 gunde bir yenilenir.)
+  API_BASE_URL: 'https://vds-winterus.akita-alewife.ts.net'
+
 jobs:
   build-apk:
     name: Build Android APK
@@ -73,12 +80,12 @@ jobs:
       - name: APK Derle (Debug)
         if: "${{ github.event.inputs.build_mode != 'release' }}"
         working-directory: mobile
-        run: flutter build apk --debug
+        run: flutter build apk --debug --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
 
       - name: APK Derle (Release)
         if: "${{ github.event.inputs.build_mode == 'release' }}"
         working-directory: mobile
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
 
       - name: APK'yi Artifact Olarak Yukle
         uses: actions/upload-artifact@v4
