@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Service.Interface;
 
-namespace Service.Database
+namespace Service.Database.Json
 {
     public class JsonService : IKaydedebilir, ITumVerileriGetirebilir
     {
@@ -47,7 +47,7 @@ namespace Service.Database
             }
         }
 
-        public async Task<List<T>> ButunVerileriGetir<T>()
+        public async Task<List<T>> ButunVerileriGetir<T>() where T : class
         {
             await _fileLock.WaitAsync(); 
             try
