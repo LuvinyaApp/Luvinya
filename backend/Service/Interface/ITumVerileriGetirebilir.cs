@@ -6,6 +6,6 @@ namespace Service.Interface
 {
     public interface ITumVerileriGetirebilir
     {
-        public Task<List<T>> ButunVerileriGetir<T>();
+        public Task<List<T>> ButunVerileriGetir<T>() where T : class;
     }
 }

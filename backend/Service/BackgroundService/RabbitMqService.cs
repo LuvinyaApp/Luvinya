@@ -6,7 +6,7 @@ using Microsoft.Extensions.Configuration;
 using RabbitMQ.Client;
 using Service.Interface;
 
-namespace Service.Queue;
+namespace Service.BackgroundService;
 
 public class RabbitMqService : IKuyrugaGonderebilir, IAsyncDisposable
 {

@@ -1,18 +1,21 @@
-using System.IO;
-using System.Text;
 using Domain.DTO;
 using Domain.User;
 using Manager;
 using Manager.Interface;
 using Manager.Mappers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Service;
+using Service.BackgroundService;
 using Service.Database;
+using Service.Database.Json;
+using Service.Database.Sql;
 using Service.Interface;
-using Service.Queue;
 using StackExchange.Redis;
+using System.IO;
+using System.Text;
 using WebAPI.BackgroundServices;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -91,14 +94,38 @@ builder.Services.AddScoped<IMapper<UserRegisterDTO, PendingUser>, UserRegisterDt
 // 4. MANAGER KAYITLARI
 // ==========================================
 // Asıl Kalıcı Kullanıcılar -> kullanicilar.json
+// JSON
+//builder.Services.AddScoped<UserManager>(serviceProvider =>
+//{
+//  var logger = serviceProvider.GetRequiredService<ILogger<JsonService>>();
+//  var mapper = serviceProvider.GetRequiredService<IMapper<UserRegisterDTO, User>>();
+// string userDosyaYolu = Path.Combine(AppContext.BaseDirectory, "Data", "kullanicilar.json");
+
+// var userJsonService = new JsonService(userDosyaYolu, logger);
+//  return new UserManager(userJsonService, userJsonService, mapper);
+//});
+//
+// Bekleyen Kullanıcılar -> Redis (Bellek)
+//builder.Services.AddScoped<PendingUserManager>();
+
+//SQL
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer("Server=localhost;Database=LuvinyaDb;Trusted_Connection=True;TrustServerCertificate=True;"));
+
+
+builder.Services.AddScoped<DbContext>(provider => provider.GetRequiredService<AppDbContext>());
+
+
+builder.Services.AddScoped<SqlService>();
+
+
 builder.Services.AddScoped<UserManager>(serviceProvider =>
 {
-    var logger = serviceProvider.GetRequiredService<ILogger<JsonService>>();
+    var sqlService = serviceProvider.GetRequiredService<SqlService>();
     var mapper = serviceProvider.GetRequiredService<IMapper<UserRegisterDTO, User>>();
-    string userDosyaYolu = Path.Combine(AppContext.BaseDirectory, "Data", "kullanicilar.json");
 
-    var userJsonService = new JsonService(userDosyaYolu, logger);
-    return new UserManager(userJsonService, userJsonService, mapper);
+    return new UserManager(sqlService, sqlService, mapper);
 });
 
 // Bekleyen Kullanıcılar -> Redis (Bellek)
