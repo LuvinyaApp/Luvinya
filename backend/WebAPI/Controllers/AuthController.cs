@@ -1,4 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Domain.DTO;
 using Manager;
@@ -11,7 +15,7 @@ namespace WebAPI.Controllers;
 
 [ApiController]
 [Route("Auth")]
-public class AuthController(UserManager userManager,PendingUserManager pendingManager, TokenService tokenService, IKuyrugaGonderebilir kuyrukServisi) : ControllerBase
+public class AuthController(UserManager userManager, PendingUserManager pendingManager, TokenService tokenService, IKuyrugaGonderebilir kuyrukServisi) : ControllerBase
 {
     private readonly UserManager _manager = userManager;
     private readonly PendingUserManager _pendingManager = pendingManager;
@@ -32,17 +36,14 @@ public class AuthController(UserManager userManager,PendingUserManager pendingMa
         if (!tarihKontrol.Basarili) return BadRequest(tarihKontrol.HataMesaji);
         if (!cinsiyetKontrol.Basarili) return BadRequest(cinsiyetKontrol.HataMesaji);
 
-        // 1. Kodu üret ve Redis'e yaz (~1 ms)
         var kod = await _pendingManager.GeciciKullaniciOlustur(userRegisterDTO);
 
-        // 2. Mesajı RabbitMQ kuyruğuna bırak (~1 ms)
         await _kuyrukServisi.KuyrugaGonder("email-dogrulama-kuyrugu", new EmailKuyrukMesajiDTO(
             userRegisterDTO.Email,
             userRegisterDTO.Username,
             kod
         ));
 
-        // 3. Kullanıcıya hemen cevap dön
         return Ok(new
         {
             Message = "Kayıt talebiniz alındı. E-posta adresinize gönderilen doğrulama kodunu giriniz.",
@@ -83,7 +84,16 @@ public class AuthController(UserManager userManager,PendingUserManager pendingMa
         var refreshTokenExpiry = DateTime.UtcNow.AddDays(7);
 
         var yeniKullanici = await _manager.OnayliKullaniciyiKaydet(pendingUser, refreshToken, refreshTokenExpiry);
-        var accessToken = _tokenService.CreateToken(yeniKullanici);
+
+    
+        var claims = new List<Claim>
+        {
+            new Claim(JwtRegisteredClaimNames.NameId, yeniKullanici.Id.ToString()),
+            new Claim(JwtRegisteredClaimNames.UniqueName, yeniKullanici.Username),
+            new Claim(JwtRegisteredClaimNames.Email, yeniKullanici.Email)
+        };
+
+        var accessToken = _tokenService.CreateToken(claims);
 
         await _pendingManager.GeciciKullaniciSil(email);
 
@@ -108,7 +118,15 @@ public class AuthController(UserManager userManager,PendingUserManager pendingMa
             return Unauthorized("Kullanıcı adı veya şifre hatalı!");
         }
 
-        var accessToken = _tokenService.CreateToken(girisYapanKullanici);
+      
+        var claims = new List<Claim>
+        {
+            new Claim(JwtRegisteredClaimNames.NameId, girisYapanKullanici.Id.ToString()),
+            new Claim(JwtRegisteredClaimNames.UniqueName, girisYapanKullanici.Username),
+            new Claim(JwtRegisteredClaimNames.Email, girisYapanKullanici.Email)
+        };
+
+        var accessToken = _tokenService.CreateToken(claims);
 
         return Ok(new
         {
@@ -118,10 +136,57 @@ public class AuthController(UserManager userManager,PendingUserManager pendingMa
         });
     }
 
+    [HttpPost("ForgotPassword")]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordDTO forgotPasswordDTO)
+    {
+        var user = await _manager.KullaniciyiEmailIleGetir(forgotPasswordDTO.Email);
+        if (user == null)
+        {
+            return BadRequest("Bu e-posta adresine ait bir hesap bulunamadı.");
+        }
+
+        var kod = await _pendingManager.SifreSifirlamaKoduOlustur(user.Email);
+
+        await _kuyrukServisi.KuyrugaGonder("sifre-sifirlama-kuyrugu", new EmailKuyrukMesajiDTO(
+            user.Email,
+            user.Username,
+            kod
+        ));
+
+        return Ok(new
+        {
+            Message = "Şifre sıfırlama kodu e-posta adresinize gönderildi.",
+            VerificationCodeDebug = kod 
+        });
+    }
+
+    [HttpPost("ResetPassword")]
+    public async Task<IActionResult> ResetPassword(ResetPasswordDTO resetPasswordDTO)
+    {
+        var kayitliKod = await _pendingManager.SifreSifirlamaKoduGetir(resetPasswordDTO.Email);
+
+        if (string.IsNullOrEmpty(kayitliKod))
+        {
+            return BadRequest("Şifre sıfırlama talebi bulunamadı veya süresi dolmuş. Lütfen tekrar talep ediniz.");
+        }
+
+        if (kayitliKod != resetPasswordDTO.Code)
+        {
+            return BadRequest("Girilen doğrulama kodu hatalı!");
+        }
+
+        await _manager.SifreGuncelle(resetPasswordDTO.Email, resetPasswordDTO.NewPassword);
+        await _pendingManager.SifreSifirlamaKoduSil(resetPasswordDTO.Email);
+
+        return Ok(new
+        {
+            Message = "Şifreniz başarıyla güncellendi. Yeni şifrenizle giriş yapabilirsiniz."
+        });
+    }
+
     [HttpPost("KuyrukStresTesti")]
     public async Task<IActionResult> KuyrukStresTesti([FromQuery] int adet = 1000)
     {
-        // Belirtilen adet kadar mesajı tek seferde paralel olarak RabbitMQ'ya basar
         var gorevler = Enumerable.Range(1, adet).Select(i =>
             _kuyrukServisi.KuyrugaGonder("email-dogrulama-kuyrugu", new EmailKuyrukMesajiDTO(
                 $"stress_{i}@luvinya.com",
@@ -139,4 +204,3 @@ public class AuthController(UserManager userManager,PendingUserManager pendingMa
         });
     }
 }
-

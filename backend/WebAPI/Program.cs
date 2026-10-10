@@ -73,16 +73,19 @@ builder.Services.AddScoped<IAnahtarlaGetirebilir>(sp => sp.GetRequiredService<Re
 // ==========================================
 // 2. RABBITMQ VE ARKA PLAN DİNLEYİCİSİ
 // ==========================================
-// RabbitMQ bağlantısını ve fırlatma yeteneğini kaydediyoruz
+
 builder.Services.AddSingleton<IKuyrugaGonderebilir, RabbitMqService>();
 
-// Kuyruğu dinleyip mailleri sırayla basan arka plan işçisi
+
 builder.Services.AddHostedService<EmailKuyrukDinleyicisi>();
+
+
+builder.Services.AddHostedService<SifreSifirlamaKuyrukDinleyicisi>();
 
 // ==========================================
 // 3. E-POSTA VE YARDIMCI SERVİSLER
 // ==========================================
-// Arka plan işçisi bu servisi kullanarak mail atacağı için kayıtlı kalmalıdır
+
 builder.Services.AddScoped<IEPostaGonderebilir, EmailService>();
 builder.Services.AddScoped<TokenService>();
 
@@ -93,7 +96,7 @@ builder.Services.AddScoped<IMapper<UserRegisterDTO, PendingUser>, UserRegisterDt
 // ==========================================
 // 4. MANAGER KAYITLARI
 // ==========================================
-// Asıl Kalıcı Kullanıcılar -> kullanicilar.json
+
 // JSON
 //builder.Services.AddScoped<UserManager>(serviceProvider =>
 //{
@@ -105,7 +108,7 @@ builder.Services.AddScoped<IMapper<UserRegisterDTO, PendingUser>, UserRegisterDt
 //  return new UserManager(userJsonService, userJsonService, mapper);
 //});
 //
-// Bekleyen Kullanıcılar -> Redis (Bellek)
+
 //builder.Services.AddScoped<PendingUserManager>();
 
 //SQL
@@ -128,7 +131,7 @@ builder.Services.AddScoped<UserManager>(serviceProvider =>
     return new UserManager(sqlService, sqlService, mapper);
 });
 
-// Bekleyen Kullanıcılar -> Redis (Bellek)
+
 builder.Services.AddScoped<PendingUserManager>();
 
 // ==========================================

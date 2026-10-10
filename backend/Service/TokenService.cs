@@ -5,7 +5,6 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
-using Domain.User;
 using System.Security.Cryptography; 
 
 namespace Service
@@ -19,22 +18,15 @@ namespace Service
             _key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration.GetSection("AppSettings:Token").Value!));
         }
 
-      
-        public string CreateToken(User user)
+       
+        public string CreateToken(IEnumerable<Claim> claims)
         {
-            var claims = new List<Claim>
-            {
-                new Claim(JwtRegisteredClaimNames.NameId, user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
-                new Claim(JwtRegisteredClaimNames.Email, user.Email)
-            };
-
             var creds = new SigningCredentials(_key, SecurityAlgorithms.HmacSha512Signature);
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),    
-                Expires = DateTime.Now.AddMinutes(15),
+                Expires = DateTime.UtcNow.AddMinutes(15), 
                 SigningCredentials = creds
             };
 
@@ -44,7 +36,6 @@ namespace Service
             return tokenHandler.WriteToken(token);
         }
 
-       
         public string GenerateRefreshToken()
         {    
             var randomNumber = new byte[64];
