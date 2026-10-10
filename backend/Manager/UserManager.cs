@@ -37,7 +37,15 @@ namespace Manager
         {
             var mevcutKullanicilar = await TumVerileriGetirebilir.ButunVerileriGetir<User>();
 
-            var user = mevcutKullanicilar.FirstOrDefault(u => u.Username == userLoginDTO.Username);
+            // NEDEN: Kullanici tek kutuya ister kullanici adini ister e-postasini yazabilir.
+            // O yuzden Username alanindan gelen deger HEM kullanici adinda HEM e-posta
+            // sutununda aranir; hangisinde bulduysa giris kabul edilir.
+            var deger = userLoginDTO.Username?.Trim();
+
+            var user = mevcutKullanicilar.FirstOrDefault(u =>
+                u.Username == deger ||
+                u.Email.Equals(deger, StringComparison.OrdinalIgnoreCase));
+
             if (user == null || user.PasswordHash == null || user.PasswordSalt == null) return null;
 
             bool sifreDogruMu = SecurityHelper.VerifyPasswordHash(userLoginDTO.Password, user.PasswordHash, user.PasswordSalt);
