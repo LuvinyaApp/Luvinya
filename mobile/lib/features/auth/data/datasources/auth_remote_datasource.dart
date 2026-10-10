@@ -6,10 +6,14 @@
 import 'package:dio/dio.dart';
 import '../../../../core/constants/api_paths.dart';
 import '../models/auth_response_dto.dart';
+import '../models/forgot_password_request_dto.dart';
+import '../models/forgot_password_response_dto.dart';
 import '../models/login_request_dto.dart';
 import '../models/register_response_dto.dart';
 import '../models/register_request_dto.dart';
 import '../models/resend_code_request_dto.dart';
+import '../models/reset_password_request_dto.dart';
+import '../models/reset_password_response_dto.dart';
 import '../models/verify_email_request_dto.dart';
 
 /// Uzak backend sunucusuna HTTP istekleri atan veri kaynağı.
@@ -50,6 +54,33 @@ class AuthRemoteDatasource {
       data: request.toJson(),
     );
     return AuthResponseDto.fromJson(_asMap(response.data));
+  }
+
+  /// Şifre sıfırlama kodu talebi atar.
+  ///
+  /// 200'de [ForgotPasswordResponseDto] döner; yanıttaki
+  /// `verificationCodeDebug` alanı UI'da gösterilmez.
+  Future<ForgotPasswordResponseDto> forgotPassword(
+    ForgotPasswordRequestDto request,
+  ) async {
+    final response = await _dio.post(
+      ApiPaths.forgotPassword,
+      data: request.toJson(),
+    );
+    return ForgotPasswordResponseDto.fromJson(_asMap(response.data));
+  }
+
+  /// Yeni şifre belirleme isteği atar.
+  ///
+  /// 200'de [ResetPasswordResponseDto] döner.
+  Future<ResetPasswordResponseDto> resetPassword(
+    ResetPasswordRequestDto request,
+  ) async {
+    final response = await _dio.post(
+      ApiPaths.resetPassword,
+      data: request.toJson(),
+    );
+    return ResetPasswordResponseDto.fromJson(_asMap(response.data));
   }
 
   /// Doğrulama kodunu tekrar gönderme isteği atar.

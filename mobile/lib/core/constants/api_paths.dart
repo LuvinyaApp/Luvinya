@@ -27,6 +27,15 @@ abstract final class ApiPaths {
   static const String login = '/Auth/Login';
   static const String verifyEmail = '/Auth/VerifyEmail';
 
+  // Şifre sıfırlama uç noktaları (backend: AuthController ForgotPassword/ResetPassword).
+  //
+  // NEDEN: ForgotPassword Redis'te 10 dakikalık `reset:{email}` anahtarıyla kod
+  // tutar, `sifre-sifirlama-kuyrugu` kuyruğuna yazar ve {message,
+  // verificationCodeDebug} döner. ResetPassword kodu doğrulayıp şifreyi
+  // günceller ve {message} döner.
+  static const String forgotPassword = '/Auth/ForgotPassword';
+  static const String resetPassword = '/Auth/ResetPassword';
+
   // NEDEN: Backend'de resend-code endpoint'i henüz YOK. Buton akışı korunuyor,
   // backend eklenene kadar istek 404 döner ve kullanıcıya uygun mesaj gösterilir.
   // TODO(BACKEND): AuthController'a ResendCode eklenince bu yol canlanacak.

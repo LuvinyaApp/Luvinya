@@ -7,9 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../data/datasources/auth_remote_datasource.dart';
+import '../../data/models/forgot_password_request_dto.dart';
 import '../../data/models/login_request_dto.dart';
 import '../../data/models/register_request_dto.dart';
 import '../../data/models/resend_code_request_dto.dart';
+import '../../data/models/reset_password_request_dto.dart';
 import '../../data/models/verify_email_request_dto.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/entities/user_session.dart';
@@ -127,6 +129,41 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
       await _repository.resendVerificationCode(request);
       return true;
     } catch (_) {
+      return false;
+    }
+  }
+
+  /// Şifre sıfırlama kodunu e-postaya gönderir.
+  ///
+  /// NEDEN: state'e oturum yazılmaz; ekran ResetPasswordScreen'e yönlendirir.
+  /// Backend yanıtındaki debug kodu UI'da gösterilmez.
+  Future<bool> forgotPassword({required String email}) async {
+    try {
+      final request = ForgotPasswordRequestDto(email: email);
+      await _repository.forgotPassword(request);
+      return true;
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+      return false;
+    }
+  }
+
+  /// Doğrulama kodu ile yeni şifreyi kaydeder.
+  Future<bool> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    try {
+      final request = ResetPasswordRequestDto(
+        email: email,
+        code: code,
+        newPassword: newPassword,
+      );
+      await _repository.resetPassword(request);
+      return true;
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
       return false;
     }
   }

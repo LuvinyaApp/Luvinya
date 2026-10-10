@@ -12,6 +12,7 @@ import '../controllers/auth_provider.dart';
 import '../widgets/minimal_button.dart';
 import '../widgets/minimal_text_field.dart';
 import 'register_screen.dart';
+import 'forgot_password_screen.dart';
 
 /// Kullanıcı giriş ekranı.
 class LoginScreen extends ConsumerStatefulWidget {
@@ -154,9 +155,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         alignment: Alignment.centerRight,
                         child: TextButton(
                           onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(AppStrings.forgotPasswordInfo),
+                            // NEDEN: Backend'de ForgotPassword/ResetPassword
+                            // uçları canlı; akışForgotPasswordScreen ile başlar.
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const ForgotPasswordScreen(),
                               ),
                             );
                           },
