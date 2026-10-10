@@ -84,7 +84,7 @@ namespace Manager
                 user.PasswordHash = hash;
                 user.PasswordSalt = salt;
 
-                // Güvenlik: Şifre değiştiği için eski oturumları patlat
+            
                 user.RefreshToken = string.Empty;
                 user.RefreshTokenExpiryTime = DateTime.MinValue;
 

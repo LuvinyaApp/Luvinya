@@ -50,7 +50,7 @@ public class EmailKuyrukDinleyicisi : BackgroundService
             cancellationToken: stoppingToken
         );
 
-        
+
         await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false, cancellationToken: stoppingToken);
 
         var consumer = new AsyncEventingBasicConsumer(channel);
@@ -98,8 +98,8 @@ public class EmailKuyrukDinleyicisi : BackgroundService
                 </tr>
                 <tr>
                     <td style=""padding: 30px 30px 10px 30px;"">
-                        <div style=""display: inline-block; background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 16px; padding: 10px 14px; margin-bottom: 12px;"">
-                            <span style=""font-size: 34px; line-height: 1;"">☯️</span>
+                        <div style=""margin-bottom: 16px;"">
+                            <img src=""https://i.hizliresim.com/s1dgyni9.png"" alt=""Luvinya Logo"" width=""120"" style=""display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);"" />
                         </div>
                         <div style=""font-size: 13px; letter-spacing: 7px; color: #405d45; font-weight: 700; text-transform: uppercase; margin-bottom: 16px;"">
                             L U V I N Y A
