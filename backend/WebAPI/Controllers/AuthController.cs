@@ -7,9 +7,11 @@ using System.Threading.Tasks;
 using Domain.DTO;
 using Manager;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Service;
 using Service.Interface;
 using Service.Security;
+using WebAPI.RateLimiting;
 
 namespace WebAPI.Controllers;
 
@@ -22,6 +24,9 @@ public class AuthController(UserManager userManager, PendingUserManager pendingM
     private readonly TokenService _tokenService = tokenService;
     private readonly IKuyrugaGonderebilir _kuyrukServisi = kuyrukServisi;
 
+    // NEDEN limit: Kayit ucu spam ve toplu hesap acmaya acik. Politika
+    // IP bazlidir; degerler appsettings.json > RateLimiting > Register'dan okunur.
+    [EnableRateLimiting(RateLimitPolicies.Register)]
     [HttpPost("Register")]
     public async Task<IActionResult> Register(UserRegisterDTO userRegisterDTO)
     {
@@ -105,6 +110,9 @@ public class AuthController(UserManager userManager, PendingUserManager pendingM
         });
     }
 
+    // NEDEN limit: Kaba kuvvet parola denemesinin birincil hedefi. Politika
+    // IP bazlidir; degerler appsettings.json > RateLimiting > Login'dan okunur.
+    [EnableRateLimiting(RateLimitPolicies.Login)]
     [HttpPost("Login")]
     public async Task<IActionResult> Login(UserLoginDTO userLoginDTO)
     {

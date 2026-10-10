@@ -4,6 +4,8 @@ using Manager;
 using Manager.Interface;
 using Manager.Mappers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -16,9 +18,16 @@ using Service.Interface;
 using StackExchange.Redis;
 using System.IO;
 using System.Text;
+using System.Threading.RateLimiting;
 using WebAPI.BackgroundServices;
+using WebAPI.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Rate limiting: altyapi seviyesinde DEGIL, uygulama ici politika olarak.
+// Global limit yoktur; yalnizca [EnableRateLimiting] attribute'u tasiyan
+// endpoint'ler (AuthController Login/Register) limitlenir.
+builder.Services.AddLuvinyaRateLimiting(builder.Configuration);
 
 // Controllers
 builder.Services.AddControllers();
@@ -154,6 +163,14 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+// NEDEN sirasi: ForwardedHeaders, rate limiter'in dogru IP okuması icin ONCE
+// gelmelidir. Middleware sirasi kayit sirasiyla ayni degildir; bu yuzden
+// ayrica burada cagriliyor.
+app.UseForwardedHeaders();
+// (options DI tarafindan AddLuvinyaRateLimiting icinde yapilandirildi)
+
+app.UseRateLimiter();
 
 app.UseHttpsRedirection();
 app.UseAuthentication();
