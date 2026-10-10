@@ -66,5 +66,30 @@ namespace Manager
 
             return (true, string.Empty);
         }
+
+        public async Task<User?> KullaniciyiEmailIleGetir(string email)
+        {
+            var mevcutKullanicilar = await TumVerileriGetirebilir.ButunVerileriGetir<User>();
+            return mevcutKullanicilar.FirstOrDefault(u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+        }
+
+        public async Task SifreGuncelle(string email, string yeniSifre)
+        {
+            var mevcutKullanicilar = await TumVerileriGetirebilir.ButunVerileriGetir<User>();
+            var user = mevcutKullanicilar.FirstOrDefault(u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+
+            if (user != null)
+            {
+                SecurityHelper.CreatePasswordHash(yeniSifre, out byte[] hash, out byte[] salt);
+                user.PasswordHash = hash;
+                user.PasswordSalt = salt;
+
+                // Güvenlik: Şifre değiştiği için eski oturumları patlat
+                user.RefreshToken = string.Empty;
+                user.RefreshTokenExpiryTime = DateTime.MinValue;
+
+                await KaydetmeServisi.Kaydet(mevcutKullanicilar);
+            }
+        }
     }
 }

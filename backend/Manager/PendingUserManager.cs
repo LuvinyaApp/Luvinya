@@ -27,8 +27,6 @@ namespace Manager
             pendingUser.VerificationCode = kod;
             pendingUser.CodeExpiryTime = DateTime.UtcNow.AddMinutes(15);
 
-            // Veri doğrudan Redis'e 15 dakikalığına yazılır.
-            // Süre dolunca Redis bu kaydı kendi kendine bellekten imha eder.
             await SureliKaydetmeServisi.SureliKaydet(AnahtarUret(dto.Email), pendingUser, TimeSpan.FromMinutes(15));
 
             return kod;
@@ -36,14 +34,31 @@ namespace Manager
 
         public async Task<PendingUser?> BekleyenKullaniciyiGetir(string email)
         {
-            // Bütün listeyi diskten çekmek yerine doğrudan O(1) hızında RAM'den anahtarla getirir
             return await AnahtarlaGetirmeServisi.AnahtarlaGetir<PendingUser>(AnahtarUret(email));
         }
 
         public async Task GeciciKullaniciSil(string email)
         {
-            // Doğrulama bitince Redis'ten kaydı siler
             await AnahtarlaGetirmeServisi.AnahtarlaSil(AnahtarUret(email));
+        }
+
+        private static string SifreSifirlamaAnahtariUret(string email) => $"reset:{email.Trim().ToLower()}";
+
+        public async Task<string> SifreSifirlamaKoduOlustur(string email)
+        {
+            string kod = Random.Shared.Next(100000, 999999).ToString();
+            await SureliKaydetmeServisi.SureliKaydet(SifreSifirlamaAnahtariUret(email), kod, TimeSpan.FromMinutes(10));
+            return kod;
+        }
+
+        public async Task<string?> SifreSifirlamaKoduGetir(string email)
+        {
+            return await AnahtarlaGetirmeServisi.AnahtarlaGetir<string>(SifreSifirlamaAnahtariUret(email));
+        }
+
+        public async Task SifreSifirlamaKoduSil(string email)
+        {
+            await AnahtarlaGetirmeServisi.AnahtarlaSil(SifreSifirlamaAnahtariUret(email));
         }
     }
 }
