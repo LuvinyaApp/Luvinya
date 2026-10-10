@@ -14,7 +14,7 @@ void main() {
   group('AuthMockData sözleşme iskeleti', () {
     test('mock register yanıt şeması backend ile birebir aynı', () {
       const request = RegisterRequestDto(
-        name: 'Merve',
+        username: 'merve.07',
         email: 'merve@mail.com',
         password: '123456',
         birthDate: '2000/05/12',

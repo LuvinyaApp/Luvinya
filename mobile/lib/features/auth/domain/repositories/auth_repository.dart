@@ -23,7 +23,10 @@ abstract interface class AuthRepository {
   Future<UserSession> login(LoginRequestDto request);
 
   /// E-posta doğrulama kodu (OTP) kontrol eder ve oturum oluşturur.
-  Future<UserSession> verifyEmail(VerifyEmailRequestDto request, {String? userName});
+  ///
+  /// [username] kayıt ekranındaki unique kullanıcı adıdır; oturumda aynısı
+  /// taşınır (backend ayrıca isim döndürmez).
+  Future<UserSession> verifyEmail(VerifyEmailRequestDto request, {String? username});
 
   /// Şifre sıfırlama kodunu e-postaya gönderir.
   ///

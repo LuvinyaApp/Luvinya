@@ -72,8 +72,21 @@ abstract final class AppStrings {
   // Kayıt
   static const String registerTitle = 'Profilini Oluştur';
   static const String registerSubtitle = 'Gökyüzü ritmini seninle eşleştirelim.';
-  static const String nameLabel = 'Adın / Nasıl seslenelim?';
-  static const String nameHint = 'Örn: Merve';
+  // NEDEN: Kayıttaki ilk alan gerçek isim (display name) DEĞİL, backend'deki
+  // unique `username` alanıdır (UserManager.KullaniciMusaitMi benzersizliği
+  // denetler). Her kişide tek olur, girişte de aynısı istenir.
+  // TODO(BACKEND): Pending (Redis) aşamasındaki username çakışması da
+  // KullaniciMusaitMi içinde kontrol edilirse çift kayıt yarışı kapanır.
+  static const String registerUsernameHint = 'Örn: merve.07 — herkeste tek olur';
+  static const String usernameEmpty = 'Lütfen kullanıcı adını gir.';
+  // NEDEN: Backend sözleşmesi Username için min 2 ister (docs/api-contract.md
+  // Bölüm 1: `Username (min 2, unique)`); istemci önden aynı sınırı uygular.
+  static const String usernameTooShort =
+      'Kullanıcı adı en az 2 karakter olmalı.';
+  static const String usernameInvalidChars =
+      'Sadece harf, rakam, nokta ve alt çizgi kullanabilirsin.';
+  static const String usernameTakenFallback =
+      'Bu kullanıcı adı daha önce alınmış, lütfen başka bir tane dene.';
   static const String celestialProfile = 'GÖKSEL PROFİL';
   static const String birthDateLabel = 'Doğum Tarihi *';
   static const String birthDateHint = 'YYYY/MM/DD (Seçmek için dokun)';

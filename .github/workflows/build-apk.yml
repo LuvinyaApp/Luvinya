@@ -29,6 +29,13 @@ on:
 permissions:
   contents: write
 
+# NEDEN: push + pull_request aynı committe iki ayrı koşu başlatır (çift APK
+# derlemesi = çift dakika). Aynı dal/PR grubunda yeni koşu eskisini iptal
+# eder; sadece güncel kod derlenir.
+concurrency:
+  group: build-apk-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 env:
   # NEDEN: Backend 2026-10-10'dan itibaren VPS'te yasiyor (vds-winterus).
   # Tailscale Funnel ile Let's Encrypt sertifikasi alip public HTTPS'e acildi:

@@ -39,7 +39,11 @@ abstract final class ApiErrorParser {
     // Backend düz string gövde döner; JSON string literal ise bir kez çözülür.
     if (data is String) {
       final decoded = _tryDecodeJsonString(data);
-      return decoded ?? (data.isNotEmpty ? data : _fallback(error.response?.statusCode));
+      final rawMessage = decoded ?? data;
+      if (rawMessage.isNotEmpty) {
+        return _mapKnownMessage(rawMessage);
+      }
+      return _fallback(error.response?.statusCode);
     }
 
     // İleride backend standart zarfa dönerse { message } da okunur.
@@ -49,6 +53,22 @@ abstract final class ApiErrorParser {
     }
 
     return _fallback(error.response?.statusCode);
+  }
+
+  /// Bilinen backend hata metinlerini kullanıcıya dönük sabit metne çevirir.
+  ///
+  /// NEDEN: Benzersiz kullanıcı adı kuralı sunucuda denetlenir
+  /// (`UserManager.KullaniciMusaitMi` 400 + "Bu kullanıcı adı daha önce
+  /// alınmış..." döner). Backend cümlesi değişse bile kayıt ekranında hep
+  /// aynı temiz mesaj gösterilir; diğer metinler aynen geçirilir.
+  static String _mapKnownMessage(String rawMessage) {
+    final lower = rawMessage.toLowerCase();
+    // NEDEN: `toLowerCase` ile bakılır çünkü backend ünlem/rica eki gibi
+    // küçük varyasyonlar gönderebilir ("deneyin!" vs "dene.").
+    if (lower.contains('kullanıcı adı') && lower.contains('alınmış')) {
+      return AppStrings.usernameTakenFallback;
+    }
+    return rawMessage;
   }
 
   /// HTTP durum koduna göre yedek mesaj üretir.

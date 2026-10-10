@@ -59,11 +59,11 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<UserSession> verifyEmail(
     VerifyEmailRequestDto request, {
-    String? userName,
+    String? username,
   }) async {
     try {
       final response = await remoteDatasource.verifyEmail(request);
-      return await _persistSession(response, userName: userName);
+      return await _persistSession(response, username: username);
     } on DioException catch (dioError) {
       throw Exception(ApiErrorParser.messageOf(dioError));
     }
@@ -129,9 +129,12 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   /// Token ve kullanıcı bilgilerini cihazın güvenli hafızasına yazar.
+  ///
+  /// [username] kayıt ekranındaki unique kullanıcı adıdır; login ve karşılama
+  /// metninde aynısı gösterilir (backend ayrıca isim döndürmez).
   Future<UserSession> _persistSession(
     AuthResponseDto dto, {
-    String? userName,
+    String? username,
   }) async {
     final userId = dto.userId;
 
@@ -145,7 +148,7 @@ class AuthRepositoryImpl implements AuthRepository {
     return UserSession(
       userId: userId,
       token: dto.accessToken,
-      name: userName,
+      username: username,
     );
   }
 

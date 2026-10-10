@@ -30,7 +30,7 @@ class AuthGate extends ConsumerWidget {
           // geçilir; TODO(BACKEND): horoscope modülü açıldığında burç zorunlu olacak.
           return HomeScreen(
             sign: session.sign,
-            userName: session.name,
+            username: session.username,
           );
         }
         return const WelcomeScreen();

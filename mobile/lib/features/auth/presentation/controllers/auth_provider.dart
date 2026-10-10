@@ -76,8 +76,10 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
   /// kullanıcı e-postasına gelen OTP kodunu VerifyEmail ile onaylayınca
   /// oturum açılır. Bu yüzden burada state'e oturum yazılmaz, sadece
   /// başarı/başarısızlık döner; ekran EmailVerificationScreen'e yönlendirir.
+  /// NEDEN: [username] gerçek isim değil, backend'deki unique kullanıcı adıdır;
+  /// benzersizlik sunucuda denetlenir (400 + "daha önce alınmış").
   Future<bool> register({
-    required String name,
+    required String username,
     required String email,
     required String password,
     required String birthDate,
@@ -86,7 +88,7 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
     state = const AsyncValue.loading();
     try {
       final request = RegisterRequestDto(
-        name: name,
+        username: username,
         email: email,
         password: password,
         birthDate: birthDate,
@@ -102,15 +104,18 @@ class AuthController extends StateNotifier<AsyncValue<UserSession?>> {
   }
 
   /// E-posta doğrulama kodunu (OTP) onaylar ve aktif oturumu başlatır.
+  ///
+  /// [username] kayıt ekranında girilen unique kullanıcı adıdır; oturum
+  /// karşılamasında aynısı gösterilir (backend ayrıca isim döndürmez).
   Future<bool> verifyEmail({
     required String email,
     required String code,
-    String? userName,
+    String? username,
   }) async {
     state = const AsyncValue.loading();
     try {
       final request = VerifyEmailRequestDto(email: email, code: code);
-      final session = await _repository.verifyEmail(request, userName: userName);
+      final session = await _repository.verifyEmail(request, username: username);
       state = AsyncValue.data(session);
       return true;
     } catch (e, st) {
