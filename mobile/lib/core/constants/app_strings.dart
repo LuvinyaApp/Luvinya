@@ -43,8 +43,26 @@ abstract final class AppStrings {
   static const String passwordHint = '••••••••';
   static const String loginButton = 'Giriş Yap';
   static const String forgotPassword = 'Şifremi unuttum?';
-  static const String forgotPasswordInfo =
-      'Şifre sıfırlama özelliği yakında aktif olacak.';
+  static const String forgotPasswordTitle = 'Şifreni Sıfırla';
+  static const String forgotPasswordSubtitle =
+      'Kayıtlı e-posta adresini gir, 6 haneli sıfırlama kodunu gönderelim.';
+  static const String forgotPasswordButton = 'Sıfırlama Kodu Gönder';
+  static const String forgotPasswordSuccess =
+      'Sıfırlama kodu e-postana gönderildi. Gelen 6 haneli kodu gir.';
+  static const String forgotPasswordErrorFallback =
+      'Sıfırlama kodu gönderilemedi, e-postayı kontrol et.';
+  static const String resetPasswordTitle = 'Yeni Şifre Belirle';
+  static const String resetPasswordSubtitle =
+      'E-postana gelen 6 haneli kodu ve yeni şifreni gir.';
+  static const String resetCodeLabel = 'Sıfırlama Kodu';
+  static const String resetCodeHint = '6 haneli kod';
+  static const String newPasswordLabel = 'Yeni Şifre';
+  static const String newPasswordHint = 'En az 6 karakter';
+  static const String resetPasswordButton = 'Şifremi Güncelle';
+  static const String resetPasswordSuccess =
+      'Şifren güncellendi. Yeni şifrenle giriş yapabilirsin.';
+  static const String resetPasswordErrorFallback =
+      'Şifre güncellenemedi, kodu ve bilgileri kontrol et.';
   static const String noAccountYet = 'Henüz bir hesabın yok mu? ';
   static const String registerNow = 'Hemen Kaydol';
   static const String loginSuccess = 'Giriş başarılı, dingin alanına hoş geldin.';

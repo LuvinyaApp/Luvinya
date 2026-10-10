@@ -4,9 +4,11 @@
 // Sahip: AI Agent, Sorular için: Backend Dev'e sorulacak noktalar TODO(BACKEND) ile işaretli.
 
 import '../entities/user_session.dart';
+import '../../data/models/forgot_password_request_dto.dart';
 import '../../data/models/login_request_dto.dart';
 import '../../data/models/register_request_dto.dart';
 import '../../data/models/resend_code_request_dto.dart';
+import '../../data/models/reset_password_request_dto.dart';
 import '../../data/models/verify_email_request_dto.dart';
 
 /// Kimlik doğrulama repository arayüzü.
@@ -22,6 +24,15 @@ abstract interface class AuthRepository {
 
   /// E-posta doğrulama kodu (OTP) kontrol eder ve oturum oluşturur.
   Future<UserSession> verifyEmail(VerifyEmailRequestDto request, {String? userName});
+
+  /// Şifre sıfırlama kodunu e-postaya gönderir.
+  ///
+  /// NEDEN: Başarılıysa değer döner; yanıttaki `verificationCodeDebug`
+  /// UI'da gösterilmez (yalnızca backend Swagger testi içindir).
+  Future<void> forgotPassword(ForgotPasswordRequestDto request);
+
+  /// Doğrulama kodu ile yeni şifreyi kaydeder.
+  Future<void> resetPassword(ResetPasswordRequestDto request);
 
   /// Doğrulama kodunu tekrar e-postaya gönderir.
   Future<void> resendVerificationCode(ResendCodeRequestDto request);

@@ -5,17 +5,16 @@
 ---
 
 ## 🎯 Şu Anki Aktif Odak
-- **Faz / Konu:** Frontend'in backend'in gerçek (v2) API'sine senkronu — Login/Register/E-posta Doğrulama akışları
-- **Aktif Dal:** `ai/flutter-backend-sync`
-- **Sırada:** PR açılıp CI (GitHub Actions APK build) doğrulaması, ardından kullanıcının kendi ortamında uçtan uca test
+- **Faz / Konu:** Frontend'in backend v3 API'sine senkronu — ForgotPassword/ResetPassword + SQL Server + Docker
+- **Aktif Dal:** `ai/flutter-forgot-password-sync`
+- **Sırada:** analyze/test + verify-brain + PR + kullanıcının Docker açıkken uçtan uca testi
 - **Aktif Çalışılan Dosyalar:**
-  - `mobile/lib/core/constants/api_paths.dart` (base URL `http://10.0.2.2:5073`, prefix yok)
-  - `mobile/lib/core/network/api_error_parser.dart` (düz string hata gövdesi çözümü — YENİ)
-  - `mobile/lib/core/utils/jwt_payload_parser.dart` (userId JWT'ten — YENİ)
-  - `mobile/lib/features/auth/data/models/*` (register/login/verify/response DTO'ları)
-  - `mobile/lib/features/auth/data/repositories/auth_repository_impl.dart` (mock fallback kaldırıldı)
-  - `mobile/lib/features/auth/presentation/**` (screens + controllers)
-  - `docs/api-contract.md` (v2'ye senkronlandı)
+  - `mobile/lib/core/constants/api_paths.dart` (forgot/reset eklendi; base URL 5073 dotnet run / 5000 docker)
+  - `mobile/lib/features/auth/data/models/forgot_password_*.dart`, `reset_password_*.dart` (YENİ)
+  - `mobile/lib/features/auth/data/datasources/auth_remote_datasource.dart` (forgot/reset metotları)
+  - `mobile/lib/features/auth/data/repositories/auth_repository_impl.dart` (debug kodu gizli)
+  - `mobile/lib/features/auth/presentation/**` (forgot/reset ekranları + login yönlendirmesi)
+  - `docs/api-contract.md` (v3: SQL + Docker + Forgot/Reset)
 
 ---
 
