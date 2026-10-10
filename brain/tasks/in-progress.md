@@ -1,11 +1,11 @@
 # Aktif Üzerinde Çalışılan Görev (In Progress)
 
-## 🎯 Mevcut Sprint: Frontend'i Backend v3 API'sine Senkronlama (SQL + Forgot/Reset + Docker)
+## 🎯 Mevcut Sprint: Sıradaki iş bekleniyor (PR #20 merge edildi)
 
 - **Sorumlu:** AI Agent (Frontend Lead) & Winterus20
-- **Dal:** `ai/flutter-forgot-password-sync`
+- **Dal:** `main` (PR #20 squash merge edildi, `ai/flutter-username-field` silindi)
 - **Başlangıç:** 2026-10-10
-- **Durum:** Geliştirme sürüyor
+- **Durum:** PR #20 merge edildi, sıradaki iş bekleniyor
 - **Kapsam:** `mobile/`, `docs/api-contract.md`, `brain/` (backend'e dokunulmaz)
 
 ### 🔧 Yapılan İşler
@@ -21,3 +21,4 @@
 - [ ] `flutter analyze` + `flutter test` doğrulaması.
 - [ ] `./scripts/verify-brain.sh` + commit + push + PR.
 - [ ] Kullanıcının kendi ortamında uçtan uca test (Docker açıkken).
+- [x] PR #20 squash merge edildi (`8f1baa6`), yerel main `origin/main` ile senkron, eski dal silindi.

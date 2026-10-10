@@ -28,8 +28,8 @@
 
 ## ⏭️ Sıradaki Acil Adımlar (Immediate Next Steps)
 1. [x] `flutter analyze` + `flutter test` doğrulaması.
-2. [ ] Hafıza bankası güncellemesi + `./scripts/verify-brain.sh`.
-3. [ ] Conventional Commit (`feat(auth): ...`) + push + `gh pr create`.
+2. [x] Hafıza bankası güncellemesi + `verify-brain.ps1` (başarılı, 0 hata 0 uyarı).
+3. [x] Conventional Commit + push + PR #20 açıldı, CI yeşil, squash merge edildi.
 4. [ ] CI APK'sı ile kullanıcının kendi ortamında (Redis+RabbitMQ Docker açıkken) uçtan uca test.
 
 ---
