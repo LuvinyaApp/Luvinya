@@ -126,8 +126,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         hint: AppStrings.usernameHint,
                         controller: _usernameController,
                         validator: (value) {
+                          // NEDEN: Login de aynı unique kullanıcı adıyla yapılır;
+                          // metin merkezi depodan gelir (AGENTS.md Madde 11).
                           if (value == null || value.trim().isEmpty) {
-                            return 'Lütfen kullanıcı adını gir.';
+                            return AppStrings.usernameEmpty;
                           }
                           return null;
                         },

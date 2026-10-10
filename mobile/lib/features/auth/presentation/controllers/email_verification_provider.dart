@@ -89,10 +89,13 @@ class EmailVerificationController extends StateNotifier<EmailVerificationState> 
   }
 
   /// 6 haneli doğrulama kodunu backend'e iletir.
+  ///
+  /// [username] kayıt ekranındaki unique kullanıcı adıdır; oturumda aynısı
+  /// taşınır (backend ayrıca isim döndürmez).
   Future<bool> verifyCode({
     required String email,
     required String code,
-    String? userName,
+    String? username,
   }) async {
     final cleanCode = code.trim();
     // NEDEN: Backend 6 hane bekler, eksik kodla ağ isteği atılmaz.
@@ -108,7 +111,7 @@ class EmailVerificationController extends StateNotifier<EmailVerificationState> 
     final success = await _authController.verifyEmail(
       email: email,
       code: cleanCode,
-      userName: userName,
+      username: username,
     );
 
     if (success) {

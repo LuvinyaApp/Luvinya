@@ -7,19 +7,21 @@
 ///
 /// NEDEN: Backend login/verify-email yanıtlarında burç (sign) DÖNDÜRMEZ;
 /// bu yüzden sign opsiyoneldir ve oturum doğruluğu sadece token'a bağlıdır.
+/// NEDEN: [username] gerçek isim değil, backend'deki unique kullanıcı adıdır
+/// (login ve karşılama metninde aynısı gösterilir).
 /// TODO(BACKEND): Backend sign ürettiğinde (veya horoscope modülü açıldığında)
 /// alan yeniden zorunlu hale getirilecek.
 class UserSession {
   final String userId;
   final String token;
   final String? sign;
-  final String? name;
+  final String? username;
 
   const UserSession({
     required this.userId,
     required this.token,
     this.sign,
-    this.name,
+    this.username,
   });
 
   /// Kullanıcının oturumu geçerli mi?

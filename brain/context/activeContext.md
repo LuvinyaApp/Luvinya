@@ -5,23 +5,24 @@
 ---
 
 ## 🎯 Şu Anki Aktif Odak
-- **Faz / Konu:** Frontend'in backend v3 API'sine senkronu — ForgotPassword/ResetPassword + SQL Server + Docker
-- **Aktif Dal:** `ai/flutter-forgot-password-sync`
-- **Sırada:** analyze/test + verify-brain + PR + kullanıcının Docker açıkken uçtan uca testi
+- **Faz / Konu:** Frontend username dönüşü — kayıt ilk alanı gerçek isimden unique kullanıcı adına çevrildi
+- **Aktif Dal:** `ai/flutter-username-field` (açılacak; şu an main üzerinde çalışıldı)
+- **Sırada:** verify-brain + dal açma + commit + push + PR + kullanıcının Docker açıkken uçtan uca testi
 - **Aktif Çalışılan Dosyalar:**
-  - `mobile/lib/core/constants/api_paths.dart` (forgot/reset eklendi; base URL 5073 dotnet run / 5000 docker)
-  - `mobile/lib/features/auth/data/models/forgot_password_*.dart`, `reset_password_*.dart` (YENİ)
-  - `mobile/lib/features/auth/data/datasources/auth_remote_datasource.dart` (forgot/reset metotları)
-  - `mobile/lib/features/auth/data/repositories/auth_repository_impl.dart` (debug kodu gizli)
-  - `mobile/lib/features/auth/presentation/**` (forgot/reset ekranları + login yönlendirmesi)
+  - `mobile/lib/core/constants/app_strings.dart` (username metinleri + min 2 notu + taken fallback)
+  - `mobile/lib/core/network/api_error_parser.dart` (backend alınmış-mesajı -> sabit Türkçe mesaj eşlemesi)
+  - `mobile/lib/features/auth/data/models/register_request_dto.dart` (tek username alanı, min 2 validasyon)
+  - `mobile/lib/features/auth/**` (userName -> username isim standardı: provider, repository, verify, gate)
+  - `mobile/lib/features/home/presentation/screens/home_screen.dart` (karşılamada username)
+  - `mobile/test/auth_dto_test.dart` (min 2 sınır testi)
   - `docs/api-contract.md` (v3: SQL + Docker + Forgot/Reset)
 
 ---
 
 ## 🕒 Son 3 Adımda Ne Yapıldı?
-1. **Backend Gerçekliği Analizi:** `AuthController`, `Program.cs`, `UserManager`, `TokenService`, `SecurityHelper` okundu; v1 sözleşmesi ile gerçek backend arasındaki farklar çıkarıldı (port 5073, prefix yok, zarf yok, login username, gender sayı, token 15 dk, sign/resend/userId YOK).
-2. **Frontend Senkronu:** Tüm auth data katmanı gerçek JSON şemasına göre yeniden yazıldı; mock fallback production'dan kaldırıldı; ekranlar (login=username, register=bool, verify=burçsuz) güncellendi; `flutter analyze` temiz, 22 test geçiyor.
-3. **Sözleşme v2:** `docs/api-contract.md` gerçek backend'e göre yeniden yazıldı + v1→v2 fark tablosu eklendi.
+1. **Username Dönüşü:** Kayıt ilk alanı gerçek isimden unique `username` alanına çevrildi (tek değer, her kişide bir tane); `RegisterRequestDto` artık tek `username` taşır, validasyon min 2 + harf/rakam/nokta/alt çizgi.
+2. **Benzersizlik Uçtan Uca:** Backend `KullaniciMusaitMi` 400'ü (`Bu kullanıcı adı daha önce alınmış...`) `ApiErrorParser` üzerinden sabit Türkçe mesaja (`usernameTakenFallback`) eşlendi; login/verify/karşılama aynı değeri taşır.
+3. **İsim Standardı + Doğrulama:** `userName` -> `username` (Dart camelCase) tüm auth akışında birleştirildi; `flutter analyze` temiz, `flutter test` 27/27 yeşil.
 
 ---
 

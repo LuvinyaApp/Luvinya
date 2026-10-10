@@ -21,12 +21,14 @@ class HomeScreen extends ConsumerWidget {
   // NEDEN: Backend henüz burç (sign) üretmediği için alan opsiyoneldir;
   // TODO(BACKEND) notunda horoscope modülü beklenmektedir.
   final String? sign;
-  final String? userName;
+  // NEDEN: Karşılamada gerçek isim değil, kayıttaki unique kullanıcı adı
+  // gösterilir (her kişide tek olur, login ile aynı değerdir).
+  final String? username;
 
   const HomeScreen({
     super.key,
     this.sign,
-    this.userName,
+    this.username,
   });
 
   @override
@@ -48,8 +50,8 @@ class HomeScreen extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        userName != null
-                            ? 'Merhaba, $userName'
+                        username != null
+                            ? 'Merhaba, $username'
                             : AppStrings.homeGreetingFallback,
                         style: AppTypography.displayMedium,
                       ),

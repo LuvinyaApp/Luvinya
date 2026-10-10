@@ -15,7 +15,7 @@ void main() {
   group('Auth DTO Sözleşme Testleri', () {
     test('RegisterRequestDto backend alan adlarına (username/date) uymalı', () {
       const dto = RegisterRequestDto(
-        name: 'Merve',
+        username: 'merve.07',
         email: 'merve@mail.com',
         password: 'password123',
         birthDate: '2000/05/12',
@@ -26,7 +26,7 @@ void main() {
 
       // NEDEN: Backend UserRegisterDTO'da 'name'/'birthDate' DEĞİL,
       // 'username' ve 'date' alanları bekler.
-      expect(json['username'], 'Merve');
+      expect(json['username'], 'merve.07');
       expect(json['email'], 'merve@mail.com');
       expect(json['password'], 'password123');
       expect(json['date'], '2000/05/12');
@@ -38,21 +38,21 @@ void main() {
       // NEDEN: Backend Gender enum'u sayısal (Erkek=1, Kadın=2, Belirtilmemiş=3)
       // ve string enum converter yok; string gönderilirse model bağlama 400 olur.
       const female = RegisterRequestDto(
-        name: 'Merve',
+        username: 'merve.07',
         email: 'm@x.com',
         password: '123456',
         birthDate: '2000/05/12',
         gender: 'female',
       );
       const male = RegisterRequestDto(
-        name: 'Ali',
+        username: 'ali.01',
         email: 'a@x.com',
         password: '123456',
         birthDate: '1999/01/01',
         gender: 'male',
       );
       const other = RegisterRequestDto(
-        name: 'Deniz',
+        username: 'deniz.07',
         email: 'd@x.com',
         password: '123456',
         birthDate: '2001/02/02',
@@ -116,6 +116,23 @@ void main() {
 
       expect(response.message, 'Kayıt talebiniz alındı.');
       expect(response.verificationCodeDebug, '849201');
+    });
+
+    test('validateUsername formatı önden eler, benzersizliği backend denetler', () {
+      // NEDEN: Benzersizlik sunucuda bilinir (KullaniciMusaitMi); istemci sadece
+      // yazım kuralını eler, çakışma 400'ü repository gösterir.
+      // NEDEN: Alt sınır sözleşmedeki `Username (min 2, unique)` ile aynıdır.
+      expect(RegisterRequestDto.validateUsername(null), 'empty');
+      expect(RegisterRequestDto.validateUsername('  '), 'empty');
+      expect(RegisterRequestDto.validateUsername('a'), 'tooShort');
+      expect(RegisterRequestDto.validateUsername('ab'), isNull);
+      expect(
+        RegisterRequestDto.validateUsername('merve ay'),
+        'invalidChars',
+      );
+      expect(RegisterRequestDto.validateUsername('merve!'), 'invalidChars');
+      expect(RegisterRequestDto.validateUsername('merve.07'), isNull);
+      expect(RegisterRequestDto.validateUsername('  merve_07  '), isNull);
     });
   });
 }

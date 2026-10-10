@@ -9,6 +9,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/date_formatter.dart';
+import '../../data/models/register_request_dto.dart';
 import '../controllers/auth_provider.dart';
 import '../widgets/minimal_button.dart';
 import '../widgets/minimal_text_field.dart';
@@ -25,7 +26,7 @@ class RegisterScreen extends ConsumerStatefulWidget {
 
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _birthDateController = TextEditingController();
@@ -36,7 +37,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _birthDateController.dispose();
@@ -91,7 +92,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     setState(() => _isLoading = true);
 
     final success = await ref.read(authControllerProvider.notifier).register(
-          name: _nameController.text.trim(),
+          username: _usernameController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text,
           birthDate: _birthDateController.text,
@@ -115,7 +116,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         MaterialPageRoute(
           builder: (_) => EmailVerificationScreen(
             email: _emailController.text.trim(),
-            userName: _nameController.text.trim(),
+            username: _usernameController.text.trim(),
           ),
         ),
       );
@@ -180,12 +181,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       MinimalTextField(
-                        label: AppStrings.nameLabel,
-                        hint: AppStrings.nameHint,
-                        controller: _nameController,
+                        label: AppStrings.usernameLabel,
+                        hint: AppStrings.registerUsernameHint,
+                        controller: _usernameController,
                         validator: (val) {
-                          if (val == null || val.trim().length < 2) {
-                            return 'Lütfen en az 2 karakterli adını gir.';
+                          // NEDEN: Benzersizlik sunucuda denetlenir; burada sadece
+                          // yazım kuralı elenir. Çakışma mesajı backend 400'ünden gelir.
+                          final code =
+                              RegisterRequestDto.validateUsername(val);
+                          if (code == 'empty') {
+                            return AppStrings.usernameEmpty;
+                          }
+                          if (code == 'tooShort') {
+                            return AppStrings.usernameTooShort;
+                          }
+                          if (code == 'invalidChars') {
+                            return AppStrings.usernameInvalidChars;
                           }
                           return null;
                         },

@@ -21,6 +21,7 @@
 - **Gotcha 14 (Backend'de Response Zarfı Yok):** Backend `{success,data,message}` zarfı KULLANMAZ; her endpoint kendi anonim gövdesini döner ve hata olarak **düz string** (Accept: application/json iken tırnaklı JSON string literali) gönderir. Parse `ApiErrorParser` ile merkezidir.
 - **Gotcha 15 (Enum Sayısal serialize edilir):** Backend'de `JsonStringEnumConverter` YOK. `gender` alanı string değil **sayı** gönderilmeli (Erkek=1, Kadın=2, Belirtilmemiş=3); string `female` gönderimi model bağlamada 400 döner.
 - **Gotcha 16 (Login username ile, userId JWT'ten):** Backend girişi sadece `username` ile yapar (e-posta eşleşmesi yok). Yanıtlarda `userId`/`sign` dönmez; userId token payload'ındaki `nameid` claim'inden çıkarılır (`JwtPayloadParser`).
+- **Gotcha 17 (Username unique + min 2, tek değer):** Kayıt ilk alanı gerçek isim değil unique `username` alanıdır (her kişide bir tane). Backend `UserManager.KullaniciMusaitMi` çakışmada 400 + `Bu kullanıcı adı daha önce alınmış...` döner; Flutter `ApiErrorParser._mapKnownMessage` ile sabit Türkçe mesaja çevirir. İstemci validasyonu sözleşmeyle aynıdır: min 2, desen `^[a-zA-Z0-9._]+$`. Dart'ta isim `username` (camelCase), C#'ta `Username` (PascalCase).
 
 ---
 

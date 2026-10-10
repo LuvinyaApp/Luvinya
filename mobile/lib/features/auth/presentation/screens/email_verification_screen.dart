@@ -19,12 +19,14 @@ import '../widgets/otp_code_input.dart';
 // TODO(BACKEND): Backend sign ürettiğinde burç bilgisi karşılama ekranına taşınacak.
 class EmailVerificationScreen extends ConsumerStatefulWidget {
   final String email;
-  final String? userName;
+  // NEDEN: Kayıt ekranındaki unique kullanıcı adı taşınır; karşılama ve
+  // oturumda gerçek isim yerine aynısı gösterilir.
+  final String? username;
 
   const EmailVerificationScreen({
     super.key,
     required this.email,
-    this.userName,
+    this.username,
   });
 
   @override
@@ -64,7 +66,7 @@ class _EmailVerificationScreenState
     final success = await controller.verifyCode(
       email: widget.email,
       code: _enteredCode,
-      userName: widget.userName,
+      username: widget.username,
     );
 
     if (!mounted) return;
